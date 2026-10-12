@@ -15,6 +15,12 @@ export const VIDEO_SIZE_OPTIONS = [
   { value: 'large', label: 'Grande', scale: 2.2 },
 ];
 
+export const VIDEO_QUALITY_OPTIONS = [
+  { value: 'auto', label: 'Automática' },
+  { value: 'saver', label: 'Ahorro' },
+  { value: 'original', label: 'Original' },
+];
+
 export const VIDEO_LOAD_OPTIONS = [
   { value: 'auto', label: 'Automática' },
   { value: 'always', label: 'Siempre' },

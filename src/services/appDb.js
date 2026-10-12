@@ -8,10 +8,11 @@
 //
 // Almacenes:
 //   kv      clave → valor JSON   (ej. "settings:maria", "profiles", "history:maria", "vault:maria")
-//   images  id → Blob            (ej. "banner:maria", "wallpaper:maria")
+//   images  id → Blob            (ej. "banner:maria", "wallpaper:maria", "vthumb:Artista/Álbum/Video.mp4")
+//   covers  id → Blob            (portadas de Navidrome en caché local; se piden bajo demanda)
 
 const DB_NAME = 'music-app-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const FALLBACK_PREFIX = 'ytm-db:';
 
 const memory = new Map();
@@ -33,8 +34,13 @@ const openDb = () =>
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
-      request.result.createObjectStore('kv', { keyPath: 'key' });
-      request.result.createObjectStore('images', { keyPath: 'id' });
+      const database = request.result;
+      if (!database.objectStoreNames.contains('kv')) database.createObjectStore('kv', { keyPath: 'key' });
+      if (!database.objectStoreNames.contains('images')) database.createObjectStore('images', { keyPath: 'id' });
+      // Versión 2: copia local de las portadas descargadas de Navidrome (se leen una a una, no se cargan todas al inicio)
+      if (!database.objectStoreNames.contains('covers')) {
+        database.createObjectStore('covers', { keyPath: 'id' }).createIndex('savedAt', 'savedAt');
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -145,4 +151,51 @@ export const deleteImage = async (id) => {
   imageUrls.delete(id);
   fallbackImages.delete(id);
   if (db) await requestToPromise(store('images', 'readwrite').delete(id)).catch(() => {});
+};
+
+/* ---------- Caché de portadas ---------- */
+
+const MAX_COVERS = 2500;
+const EVICT_COUNT = 300;
+
+export const getCoverBlob = async (id) => {
+  if (!db) return null;
+  try {
+    const row = await requestToPromise(store('covers', 'readonly').get(id));
+    return row?.blob ?? null;
+  } catch {
+    return null;
+  }
+};
+
+// Al pasar el máximo se borran las portadas guardadas hace más tiempo
+const evictOldCovers = async () => {
+  const total = await requestToPromise(store('covers', 'readonly').count());
+  if (total <= MAX_COVERS) return;
+  const oldKeys = [];
+  await new Promise((resolve) => {
+    const request = store('covers', 'readonly').index('savedAt').openKeyCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor || oldKeys.length >= EVICT_COUNT) {
+        resolve();
+        return;
+      }
+      oldKeys.push(cursor.primaryKey);
+      cursor.continue();
+    };
+    request.onerror = () => resolve();
+  });
+  const covers = store('covers', 'readwrite');
+  oldKeys.forEach((key) => covers.delete(key));
+};
+
+export const putCoverBlob = async (id, blob) => {
+  if (!db) return;
+  try {
+    await requestToPromise(store('covers', 'readwrite').put({ id, blob, savedAt: Date.now() }));
+    await evictOldCovers();
+  } catch {
+    // Sin espacio o sin permiso: simplemente no se guarda
+  }
 };

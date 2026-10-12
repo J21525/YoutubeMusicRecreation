@@ -10,7 +10,7 @@
   box-shadow: 0 12px 36px rgb(0 0 0 / 0.55);
 }
 
-.mini-video .video-surface {
+.mini-video .video-slot {
   border-radius: 0;
 }
 
@@ -20,7 +20,12 @@
   inset: 0;
   border: none;
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none; /* en pantallas táctiles, arrastrar mueve el mini video en lugar de desplazar la página */
+}
+
+.mini-video-hit:active {
+  cursor: grabbing;
 }
 
 .mini-video-actions {
@@ -48,6 +53,3 @@
   }
 }
 
-.mini-video .video-surface-message {
-  z-index: 2;
-}

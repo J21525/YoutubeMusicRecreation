@@ -24,7 +24,8 @@ import {
   TEXT_SIZE_OPTIONS,
   THEME_OPTIONS,
 } from '../../config/settingsOptions.js';
-import { VIDEO_LOAD_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
+import { VIDEO_LOAD_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
+import { SHORTCUTS, bindingLabel } from '../../config/shortcuts.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
 import { hasVault } from '../../utils/vault.js';
@@ -218,6 +219,19 @@ function SettingsDialog() {
               </section>
 
               <section className="dialog-section">
+                <AtomoTexto texto="Atajos de teclado" tipo="cancion" />
+                <AtomoTexto texto="Funcionan en toda la app (menos mientras escribes en un campo). Pasa el mouse sobre un botón para ver su atajo." />
+                <ul className="shortcut-list">
+                  {Object.values(SHORTCUTS).map((shortcut) => (
+                    <li key={shortcut.name}>
+                      <span>{shortcut.name}</span>
+                      <kbd>{shortcut.bindings.map(bindingLabel).join(' · ')}</kbd>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="dialog-section">
                 <AtomoTexto texto="Transcodificación" tipo="cancion" />
                 <SettingRow
                   title="Transcodificar el audio"
@@ -288,6 +302,14 @@ function SettingsDialog() {
               </SettingRow>
               <SettingRow title="Mostrar datos con el video" description="Mantiene el título, artista y datos de la canción debajo del video.">
                 <AtomoToggle etiqueta="Mostrar datos con el video" checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
+              </SettingRow>
+
+              <AtomoTexto texto="Calidad y datos" tipo="cancion" />
+              <SettingRow
+                title="Calidad del video"
+                description="Si junto a un video existe su versión ligera («Título.lite.mp4», hecha con tools/make-lite-videos.sh), Automática la usa en el mini reproductor y en la columna izquierda, y el original solo en la vista de video grande. Ahorro usa siempre la ligera; Original, nunca."
+              >
+                <SegmentedControl etiqueta="Calidad del video" options={VIDEO_QUALITY_OPTIONS} value={settings.videoQuality} onChange={(value) => updateSetting('videoQuality', value)} />
               </SettingRow>
 
               <AtomoTexto texto="Conexiones lentas" tipo="cancion" />

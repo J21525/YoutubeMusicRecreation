@@ -26,7 +26,8 @@ Una interfaz web moderna para tu servidor [Navidrome](https://www.navidrome.org/
 - Barra de reproducción con cola, letras sincronizadas, cola sugerida, visualizador de audio, ecualizador y velocidad.
 - Carga por partes (el audio empieza sin descargar el archivo completo) con la parte ya cargada resaltada en la barra de progreso, como YouTube.
 - **Transcodificación configurable**: activarla o no por tipo de archivo (FLAC, WAV, ALAC, OGG/Opus, MP3, AAC…), con formato y calidad a elección y respeto del modo de ahorro de datos.
-- Imágenes de listas y tarjetas con carga diferida: solo se descargan las que se van a ver.
+- Imágenes de listas y tarjetas con carga diferida y **caché local de portadas**: cada portada se descarga de Navidrome una sola vez, aunque cierres sesión o recargues.
+- Pantallas pesadas con carga diferida (arranque más rápido) y compresión/caché de archivos en nginx.
 
 **Pantalla de reproducción grande**
 - Adaptable a escritorio, tablet, móvil vertical y horizontal. Columna izquierda (carátula o video, datos) y derecha (cola, cola sugerida, letra, controles, datos de la pista, visualizador y **video**).
@@ -34,7 +35,13 @@ Una interfaz web moderna para tu servidor [Navidrome](https://www.navidrome.org/
 
 **Videos musicales**
 - Video sin audio, sincronizado con la canción de Navidrome. Soporta desfases, velocidades y bucles, y un ajuste manual de sincronía que se recuerda por archivo.
-- Optimizado para conexiones lentas: carga bajo demanda, pausa automática si se traba, y opciones para que el audio espere al video (y viceversa).
+- **Sincronización automática de audio** (plugin en `src/plugins/videoSync`): compara el audio de cada video con el de su canción y calcula el desfase y la velocidad. Se ejecuta a mano desde *Estadísticas → Biblioteca*, que además muestra cuántos videos hay y cuánto duran.
+- **Un solo reproductor de video** para la pantalla grande, la vista de video y el mini reproductor flotante (que se puede arrastrar): el video no se vuelve a cargar al cambiar de vista.
+- Optimizado para conexiones lentas: carga bajo demanda, pausa automática si se traba, versiones ligeras (`.lite.mp4`) para las vistas pequeñas y opciones para que el audio espere al video (y viceversa).
+- Miniaturas de los videos guardadas localmente: las tarjetas muestran un fotograma sin descargar nada.
+
+**Atajos de teclado**
+- Reproducir/pausar, detener, anterior/siguiente, aleatorio, repetir, ±10 s, volumen, silenciar, favorita, pantalla de reproducción, letra, cola y video. Al pasar el mouse por un botón se muestra su nombre y su atajo.
 
 **Estadísticas**
 - *Mis estadísticas*: reproducciones, tiempo escuchado, canciones y artistas distintos, rankings, géneros y épocas.
@@ -99,7 +106,8 @@ El proxy de Navidrome y la publicación de `MusicVideos` están en `vite.config.
 3. **Abre la pantalla de reproducción** tocando la carátula de la barra inferior. Abajo a la derecha eliges la vista del lado derecho (cola, letra, video…).
 4. **Personaliza** desde el icono de engranaje: cuenta y perfil, apariencia, textos, estilos, reproducción, video y datos.
 5. **Mira tus estadísticas** y crea tu **Wrapped** desde *Estadísticas → Wrapped*.
-6. **Recarga datos** con el botón *Recargar* (también vuelve a recorrer la carpeta de videos).
+6. **Recarga datos** con el botón *Recargar*.
+7. **Atajos de teclado**: `Espacio` reproducir/pausar · `N`/`P` siguiente/anterior · `S` aleatorio · `R` repetir · `X` detener · `←`/`→` ±10 s · `↑`/`↓` volumen · `M` silenciar · `F` favorita · `E` pantalla de reproducción · `L` letra · `Q` cola · `V` video/solo audio · `Esc` cerrar. La lista completa está en *Configuración → Reproducción*.
 
 ## Videos musicales
 
@@ -169,18 +177,43 @@ ffmpeg -i original.mp4 -an -c:v libx264 -crf 23 -vf scale=-2:720 -movflags +fast
 
 Para recortar una introducción de 9 s y limitar a 3:35: añade `-ss 9 -t 215` **después** de `-i`.
 
+### Sincronizar videos (manual)
+
+La app **no busca videos por su cuenta**: ni al abrirla ni al agregar archivos. Cuando agregues, cambies o borres videos:
+
+1. Ve a **Estadísticas → Biblioteca → Videos musicales** y pulsa **Sincronizar videos**.
+2. El plugin hace tres cosas, en este orden:
+   - recorre `MusicVideos` y actualiza el catálogo (videos nuevos, cambiados y borrados);
+   - lee la duración de cada video nuevo y guarda su miniatura;
+   - para cada video busca su canción en Navidrome, compara el audio de ambos (en tu navegador, en segundo plano) y guarda el desfase y la velocidad.
+3. El reproductor aplica esos valores solos. Si un video queda como *Poco seguro* o *Con error*, aparece en la lista de atención: ajústalo con el botón **Sincronía** o con etiquetas en el nombre del archivo (que siempre mandan sobre el cálculo automático).
+
+Notas: el análisis descarga el video completo una vez (los archivos de más de 400 MB se omiten), el navegador debe poder decodificar su audio (AAC en MP4) y la canción debe existir en Navidrome. *Volver a analizar todos* repite el proceso con todo.
+
+### Versiones ligeras y ahorro de datos
+
+Con un solo reproductor de video para todas las vistas, el ahorro viene de **no descargar el video más de una vez** y de poder usar una versión pequeña donde no hace falta la calidad completa:
+
+```bash
+./tools/make-lite-videos.sh          # crea "Título.lite.mp4" (480p, sin audio) junto a cada video
+```
+
+Con *Configuración → Video → Calidad del video* en **Automática**, el mini reproductor y la columna izquierda usan la versión ligera y la vista de video grande, el original. **Ahorro** usa siempre la ligera; **Original**, nunca. Los archivos `.lite` no cuentan como videos aparte.
+
 ### Conexiones lentas
 
 - *Configuración → Video → Carga del video*: **Automática** (con conexión lenta o ahorro de datos, el video espera a que pulses "Cargar video"), **Siempre** o **Manual**.
 - *El audio espera al video* y *El video espera al audio* evitan desfases cuando algo está cargando.
 - Si el video se traba 3 veces en 30 s, se pausa solo para no afectar la música y puedes reintentarlo.
-- nginx guarda los videos en caché 7 días en el navegador.
+- nginx guarda los videos en caché 7 días en el navegador, y las miniaturas se guardan en la base de datos interna.
 
 ## Estructura del proyecto
 
 ```
 navidrome-refurbished/
-├── MusicVideos/            Videos musicales (Artista/Álbum/Video.mp4)
+├── MusicVideos/            Videos musicales (Artista/Álbum/Video.mp4, y opcional Video.lite.mp4)
+├── tools/
+│   └── make-lite-videos.sh Crea las versiones ligeras de los videos (ffmpeg)
 ├── src/
 │   ├── Components/         Atomic Design
 │   │   ├── Atoms/          Botones, iconos, imágenes, campos, esqueletos…
@@ -189,7 +222,8 @@ navidrome-refurbished/
 │   ├── pages/              Inicio, búsqueda, álbum, artista, lista, estadísticas, biblioteca, login
 │   ├── context/            Estado compartido (cuenta, ajustes, reproductor, datos, interfaz, videos)
 │   ├── hooks/              Hooks reutilizables (datos remotos, sincronía de video, visibilidad…)
-│   ├── services/           Comunicación con Navidrome y base de datos interna (appDb)
+│   ├── plugins/videoSync/  Plugin que alinea el audio de cada video con el de su canción (Web Worker)
+│   ├── services/           Comunicación con Navidrome, base de datos interna (appDb) y cachés
 │   ├── utils/              Lógica pura (emparejado de videos, estadísticas, historial, seguridad)
 │   ├── config/             Catálogos y opciones (secciones del inicio, ajustes, avatares, fondos…)
 │   └── assets/avatars/     Tus propias fotos de perfil (aparecen solas en el selector)
@@ -213,14 +247,16 @@ Navegador ──► nginx ──► /navidrome/*      → tu servidor Navidrome 
 - **Datos remotos** con TanStack Query (caché, recarga). Las secciones del inicio se definen en `src/config/feedSections.js`.
 - **Base de datos interna** (`src/services/appDb.js`, IndexedDB): se carga en memoria al arrancar y se escribe en segundo plano; guarda perfiles, ajustes por cuenta, historial de escucha, clave cifrada, imágenes propias y el catálogo de videos.
 - **Historial de escucha**: Navidrome solo guarda el número de reproducciones y la última fecha de cada canción; por eso la aplicación anota cada reproducción (con fecha) en este dispositivo para el Wrapped por fechas, "Para esta hora del día" y la actividad reciente.
-- **Videos**: el audio manda; un bucle ligero corrige la diferencia del video ocho veces por segundo.
+- **Videos**: hay un único elemento `<video>` (`SharedVideoProvider`) que se mueve entre la pantalla grande, la vista de video y el mini reproductor. El audio manda; un bucle ligero corrige la diferencia ocho veces por segundo.
+- **Sincronización de audio** (`src/plugins/videoSync`): decodifica ambos audios con Web Audio, extrae huellas de energía (graves/agudos), busca ocho ventanas de la canción en el video con correlación cruzada (FFT), ajusta una recta robusta (RANSAC) para obtener desfase y velocidad y afina con la forma de onda. El cálculo corre en un Web Worker.
+- **Cachés locales**: portadas (por id y tamaño, no por URL con token), miniaturas de videos y catálogo de videos, todo en la base de datos interna.
 
 ## Seguridad y privacidad
 
 - La contraseña **nunca** se guarda en claro. Al iniciar sesión se envía una sola vez; después solo se conservan los tokens de Navidrome (en `sessionStorage`, o en `localStorage` si marcas "Mantener la sesión").
 - La *clave de acceso rápido* es opcional: guarda la contraseña cifrada con AES-256-GCM (clave derivada con PBKDF2) y requiere HTTPS o localhost.
 - Freno de intentos fallidos, mensajes de error que no revelan si el usuario existe y cierre de sesión automático si el servidor rechaza el token.
-- Los videos de `MusicVideos` se publican sin autenticación: cualquiera con la dirección de tu servidor puede pedirlos. Si tu instancia es pública, protégela (autenticación en el proxy, red privada o VPN).
+- Los videos de `MusicVideos` (y sus listados) se publican sin autenticación: cualquiera con la dirección de tu servidor puede pedirlos. Si tu instancia es pública, protégela (autenticación en el proxy, red privada o VPN).
 - Respeta los derechos de autor de tus videos y tu música.
 
 ## Licencia

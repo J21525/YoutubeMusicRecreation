@@ -43,7 +43,8 @@ const parseNumber = (text) => {
 
 // Separa el nombre en { cleanName, tags }, dejando en el nombre los corchetes que no son etiquetas
 const extractTags = (baseName) => {
-  const tags = { offset: 0, rate: 1, loop: false, year: null, album: null };
+  // offset y rate son null si el nombre no los trae: así se sabe si mandan las etiquetas o la sincronía automática
+  const tags = { offset: null, rate: null, loop: false, year: null, album: null };
   const cleanName = baseName.replace(/\s*\[([^\]]*)\]/g, (whole, content) => {
     const parsed = content
       .split(';')
@@ -70,7 +71,7 @@ const extractTags = (baseName) => {
 };
 
 // A partir de la ruta [Artista, Álbum, archivo] devuelve los datos del video
-export const parseVideoPath = (segments, { mtime = 0 } = {}) => {
+export const parseVideoPath = (segments, { mtime = 0, size = 0 } = {}) => {
   const fileName = segments[segments.length - 1];
   const folders = segments.slice(0, -1);
   const { cleanName, tags } = extractTags(fileName.replace(/\.[^.]+$/, ''));
@@ -90,7 +91,18 @@ export const parseVideoPath = (segments, { mtime = 0 } = {}) => {
       title = parts.slice(1).join(' - ');
     }
   }
-  return { artist, album, isSingle: folders.length >= 1 && album === null, title, fileName, path: segments, mtime, tags };
+  return {
+    key: segments.join('/'),
+    artist,
+    album,
+    isSingle: folders.length >= 1 && album === null,
+    title,
+    fileName,
+    path: segments,
+    mtime,
+    size,
+    tags,
+  };
 };
 
 const addTo = (map, key, entry) => map.set(key, [...(map.get(key) ?? []), entry]);
@@ -103,6 +115,7 @@ export const buildVideoIndex = (entries) => {
   const prepared = entries.map((entry) => ({
     ...entry,
     ...entry.tags,
+    key: entry.key ?? entry.path.join('/'),
     albumKey: entry.album ? normalize(entry.album) : null,
     artistKey: normalize(entry.artist),
   }));

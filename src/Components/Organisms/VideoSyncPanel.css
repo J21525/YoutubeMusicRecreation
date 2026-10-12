@@ -1,0 +1,92 @@
+.video-sync-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-ui, 14px);
+  background-color: var(--surface-2);
+}
+
+.video-sync-panel .titulo-seccion,
+.video-sync-panel .texto-secundario {
+  margin: 0;
+  white-space: normal;
+}
+
+.video-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.video-sync-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.video-sync-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(14px * var(--text-scale));
+}
+
+.video-sync-progress small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.video-sync-bar {
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgb(var(--fg-rgb) / 0.12);
+  overflow: hidden;
+}
+
+.video-sync-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.video-sync-message {
+  margin: 0;
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
+}
+
+.video-sync-problems ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.video-sync-problems li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  font-size: calc(13px * var(--text-scale));
+}
+
+.video-sync-problem-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-sync-problem-status {
+  color: #ffb36b;
+}
+
+.video-sync-problems small {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}

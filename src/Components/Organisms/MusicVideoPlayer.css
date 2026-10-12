@@ -14,14 +14,14 @@
   width: 100%;
 }
 
-.music-video.is-full .video-surface {
+.music-video.is-full .video-slot {
   flex: 1;
   min-height: 0;
   width: 100%;
   aspect-ratio: auto;
 }
 
-.music-video.is-full .video-surface-player {
+.music-video.is-full .video-slot-player {
   object-fit: contain;
 }
 
@@ -30,7 +30,7 @@
     flex: none;
   }
 
-  .music-video.is-full .video-surface {
+  .music-video.is-full .video-slot {
     flex: none;
     aspect-ratio: 16 / 9;
   }

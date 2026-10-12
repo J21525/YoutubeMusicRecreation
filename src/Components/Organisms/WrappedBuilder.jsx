@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import AtomoTexto from '../Atoms/generalText.jsx';
 import AtomoBoton from '../Atoms/generalbutton.jsx';
 import AtomoTextField from '../Atoms/generalTextField.jsx';
 import SegmentedControl from '../Molecules/SegmentedControl.jsx';
-import WrappedStory from './WrappedStory.jsx';
 import { PERIOD_OPTIONS, buildPeriod } from '../../utils/wrappedPeriods.js';
 import '../Organisms/WrappedBuilder.css';
+
+// El Wrapped (con sus animaciones) solo se descarga cuando se crea
+const WrappedStory = lazy(() => import('./WrappedStory.jsx'));
 
 const SOURCE_OPTIONS = [
   { value: 'page', label: 'Esta página' },
@@ -67,7 +69,11 @@ function WrappedBuilder() {
       </div>
 
 
-      {activePeriod && <WrappedStory period={activePeriod} onClose={() => setActivePeriod(null)} />}
+      {activePeriod && (
+        <Suspense fallback={null}>
+          <WrappedStory period={activePeriod} onClose={() => setActivePeriod(null)} />
+        </Suspense>
+      )}
     </section>
   );
 }

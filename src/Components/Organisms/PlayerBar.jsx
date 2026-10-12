@@ -8,6 +8,7 @@ import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useFavorites } from '../../hooks/useFavorites.js';
+import { shortcutOf } from '../../config/shortcuts.js';
 import '../Organisms/PlayerBar.css';
 
 const REPEAT_LABELS = {
@@ -79,24 +80,27 @@ function PlayerBar() {
 
       <div className="player-center">
         <div className="player-controls">
-          <AtomoIconButton icono="stop" etiqueta="Detener" onClick={stop} />
+          <AtomoIconButton icono="stop" etiqueta="Detener" atajo={shortcutOf('stop')} onClick={stop} />
           <AtomoIconButton
             icono="shuffle"
             etiqueta={isShuffled ? 'Desactivar aleatorio' : 'Activar aleatorio'}
+            atajo={shortcutOf('shuffle')}
             activo={isShuffled}
             onClick={toggleShuffle}
           />
-          <AtomoIconButton icono="previous" etiqueta="Pista anterior" onClick={previous} />
+          <AtomoIconButton icono="previous" etiqueta="Pista anterior" atajo={shortcutOf('previous')} onClick={previous} />
           <AtomoIconButton
             icono={isPlaying ? 'pause' : 'play'}
             etiqueta={isPlaying ? 'Pausar' : 'Reproducir'}
+            atajo={shortcutOf('playPause')}
             onClick={togglePlay}
             grande
           />
-          <AtomoIconButton icono="next" etiqueta="Pista siguiente" onClick={playNext} />
+          <AtomoIconButton icono="next" etiqueta="Pista siguiente" atajo={shortcutOf('next')} onClick={playNext} />
           <AtomoIconButton
             icono={repeatMode === 'one' ? 'repeat-one' : 'repeat'}
             etiqueta={REPEAT_LABELS[repeatMode]}
+            atajo={shortcutOf('repeat')}
             activo={repeatMode !== 'off'}
             onClick={cycleRepeatMode}
           />
@@ -120,6 +124,7 @@ function PlayerBar() {
         <AtomoIconButton
           icono={favorite ? 'heart' : 'heart-outline'}
           etiqueta={favorite ? 'Quitar de favoritos' : 'Marcar como favorita'}
+          atajo={shortcutOf('favorite')}
           activo={favorite}
           onClick={() => toggleFavorite(track)}
         />
@@ -127,18 +132,21 @@ function PlayerBar() {
         <AtomoIconButton
           icono="lyrics"
           etiqueta="Letra"
+          atajo={shortcutOf('lyrics')}
           activo={sidePanel === 'lyrics'}
           onClick={() => toggleSidePanel('lyrics')}
         />
         <AtomoIconButton
           icono="queue"
           etiqueta="Cola de reproducción"
+          atajo={shortcutOf('queue')}
           activo={sidePanel === 'queue'}
           onClick={() => toggleSidePanel('queue')}
         />
         <AtomoIconButton
           icono="expand"
           etiqueta={isNowPlayingOpen ? 'Cerrar pantalla de reproducción' : 'Pantalla de reproducción'}
+          atajo={shortcutOf('nowPlaying')}
           activo={isNowPlayingOpen}
           onClick={isNowPlayingOpen ? closeNowPlaying : openNowPlaying}
         />
