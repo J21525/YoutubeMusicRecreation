@@ -39,13 +39,12 @@ function CarruselMusica({ tituloSeccion, canciones }) {
       <div className="carrusel-pista" ref={pistaRef}>
         {canciones.map((item, index) => (
           <TarjetaCancion
-            key={index}
+            key={item.id}
             portada={item.portada}
             titulo={item.titulo}
-            autor={item.autor}
-            vistas={item.vistas}
+            subtitulo={item.subtitulo}
             tipo={item.tipo}
-          />
+/         >
         ))}
       </div>
     </section>

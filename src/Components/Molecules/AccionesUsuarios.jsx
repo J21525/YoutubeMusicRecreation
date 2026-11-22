@@ -6,7 +6,7 @@ function AccionesUsuario({ estaLogueado = true, alCambiarSesion, fotoPerfil }) {
     <div className="acciones-usuario">
       {estaLogueado ? (
         <>
-          {/* Avatar*/}
+          {/*Avatar*/}
           <div className="avatar-perfil" title="Perfil de usuario">
             <AtomoImagen imagen={fotoPerfil} textoAlt="Perfil" tipo="icono" />
           </div>

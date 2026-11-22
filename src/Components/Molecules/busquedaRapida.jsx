@@ -1,10 +1,9 @@
 import AtomoImagen from '../Atoms/generalImage.jsx';
 import AtomoTexto from '../Atoms/generalText.jsx';
 
-function busquedaRapida({ portada, titulo, subtitulo }) {
+function BusquedaRapida({ portada, titulo, subtitulo }) {
   return (
     <article className="quick-pick-item">
-      {/* Miniatura*/}
       <AtomoImagen imagen={portada} textoAlt={titulo} tipo="mini" />
       <div className="quick-pick-info">
         <AtomoTexto texto={titulo} tipo="cancion" />
@@ -14,4 +13,4 @@ function busquedaRapida({ portada, titulo, subtitulo }) {
   );
 }
 
-export default busquedaRapida;
+export default BusquedaRapida;

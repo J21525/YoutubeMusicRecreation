@@ -22,7 +22,7 @@ function AtomoImagen({imagen, textoAlt, tipo = 'album'}) { // En default es Albu
       </div>
     );
   }
-  if (tipo === 'mini') {
+  if (tipo == 'mini') {
     return (
       <div className="espacio-imagen mini">
         <img src={imagen} alt={textoAlt} className="imagen" />
