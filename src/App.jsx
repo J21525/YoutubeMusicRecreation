@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import './App.css';
+import Sidebar from './Components/Organisms/barraLateral.jsx';
+import Navbar from './Components/Organisms/Navbar.jsx';
 import CarruselMusica from './Components/Organisms/MusicCarrusel.jsx';
 
 function App() {
+  const [estaLogueado, setEstaLogueado] = useState(true);
+
   const volverAEscuchar = [
     {
       id: 1,
@@ -40,17 +43,34 @@ function App() {
       subtitulo: 'Canción • Mammoth',
       portada: 'https://placehold.co/160x160/e6d635/000000?text=Mammoth',
     },
-    // Elementos extra de prueba para que el carrusel tenga scroll en pantallas grandes
     { id: 6, tipo: 'album', titulo: 'Left For Good', subtitulo: 'EP • Bad Omens', portada: 'https://placehold.co/160x160/1a2a2a/ffffff?text=Bad+Omens' },
     { id: 7, tipo: 'video', titulo: 'Worthy', subtitulo: 'The Home Team • 2.6 M de vistas', portada: 'https://placehold.co/300x169/6b4a2f/ffffff?text=Worthy' },
     { id: 8, tipo: 'cancion', titulo: 'Pump It', subtitulo: 'Electric Callboy • 54 M reproducciones', portada: 'https://placehold.co/160x160/333333/ffffff?text=Pump+It' },
     { id: 9, tipo: 'album', titulo: 'Synchronicity (Remastered 2003)', subtitulo: 'Álbum • The Police', portada: 'https://placehold.co/160x160/2b5a8a/ffffff?text=The+Police' },
   ];
 
+  const manejarSesion = () => {
+    setEstaLogueado(!estaLogueado);
+  };
+
   return (
-    <main className="contenido-principal">
-      <CarruselMusica tituloSeccion="Volver a escuchar" canciones={volverAEscuchar} />
-    </main>
+    <div className="layout-app">
+      <Sidebar estaLogueado={estaLogueado} alCambiarSesion={manejarSesion} />
+
+      <div className="contenedor-derecho">
+        <Navbar
+          estaLogueado={estaLogueado}
+          alCambiarSesion={manejarSesion}
+          fotoPerfil="https://placehold.co/100x100/333333/ffffff?text=U"
+        />
+
+        <main className="contenido-principal">
+          {estaLogueado && (
+            <CarruselMusica tituloSeccion="Volver a escuchar" canciones={volverAEscuchar} />
+          )}
+        </main>
+      </div>
+    </div>
   );
 }
 
