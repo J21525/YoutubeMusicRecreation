@@ -3,6 +3,7 @@ import './App.css';
 import Sidebar from './Components/Organisms/barraLateral.jsx';
 import Navbar from './Components/Organisms/Navbar.jsx';
 import CarruselMusica from './Components/Organisms/MusicCarrusel.jsx';
+import SelecionRapidaOrganismo from './Components/Organisms/selecionRapidaOrganismo.jsx';
 
 function App() {
   const [estaLogueado, setEstaLogueado] = useState(true);
@@ -43,17 +44,34 @@ function App() {
       subtitulo: 'Canción • Mammoth',
       portada: 'https://placehold.co/160x160/e6d635/000000?text=Mammoth',
     },
-    { id: 6, tipo: 'album', titulo: 'Left For Good', subtitulo: 'EP • Bad Omens', portada: 'https://placehold.co/160x160/1a2a2a/ffffff?text=Bad+Omens' },
-    { id: 7, tipo: 'video', titulo: 'Worthy', subtitulo: 'The Home Team • 2.6 M de vistas', portada: 'https://placehold.co/300x169/6b4a2f/ffffff?text=Worthy' },
-    { id: 8, tipo: 'cancion', titulo: 'Pump It', subtitulo: 'Electric Callboy • 54 M reproducciones', portada: 'https://placehold.co/160x160/333333/ffffff?text=Pump+It' },
-    { id: 9, tipo: 'album', titulo: 'Synchronicity (Remastered 2003)', subtitulo: 'Álbum • The Police', portada: 'https://placehold.co/160x160/2b5a8a/ffffff?text=The+Police' },
+    { id: 6,
+      tipo: 'album',
+      titulo: 'Left For Good',
+      subtitulo: 'EP • Bad Omens',
+      portada: 'https://placehold.co/160x160/1a2a2a/ffffff?text=Bad+Omens'
+    },
+    { id: 7, 
+      tipo: 'video', 
+      titulo: 'Worthy',
+      subtitulo: 'The Home Team • 2.6 M de vistas',
+      portada: 'https://placehold.co/300x169/6b4a2f/ffffff?text=Worthy'
+    },
+    { id: 8,
+      tipo: 'cancion',
+      titulo: 'Pump It',
+      subtitulo: 'Electric Callboy • 54 M reproducciones',
+      portada: 'https://placehold.co/160x160/333333/ffffff?text=Pump+It' },
+    { id: 9, 
+      tipo: 'album', 
+      titulo: 'Synchronicity (Remastered 2003)',
+      subtitulo: 'Álbum • The Police',
+      portada: 'https://placehold.co/160x160/2b5a8a/ffffff?text=The+Police' },
   ];
 
   const manejarSesion = () => {
     setEstaLogueado(!estaLogueado);
   };
-
-  return (
+ return (
     <div className="layout-app">
       <Sidebar estaLogueado={estaLogueado} alCambiarSesion={manejarSesion} />
 
@@ -65,9 +83,18 @@ function App() {
         />
 
         <main className="contenido-principal">
-          {estaLogueado && (
-            <CarruselMusica tituloSeccion="Volver a escuchar" canciones={volverAEscuchar} />
-          )}
+          <div className="lista-secciones">
+            {estaLogueado && (
+              <>
+                <CarruselMusica tituloSeccion="Volver a escuchar" canciones={volverAEscuchar} />
+                <CarruselMusica tituloSeccion="Programas para ti" canciones={volverAEscuchar} />
+              </>
+            )}
+
+            {/* lo publico */}
+            <SelecionRapidaOrganismo tituloSeccion="Selección rápida" canciones={volverAEscuchar} />
+            <CarruselMusica tituloSeccion="Videos Musicales Para ti" canciones={volverAEscuchar} />
+          </div>
         </main>
       </div>
     </div>

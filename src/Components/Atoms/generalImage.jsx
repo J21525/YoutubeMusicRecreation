@@ -3,7 +3,7 @@ function AtomoImagen({imagen, textoAlt, tipo = 'album'}) { // En default es Albu
     <svg className="play" viewBox="0 0 24 24">
       <path d="M8 5v14l11-7z" />
     </svg>
-  ); // Esta constante es chatgepeteada bro  
+  ); // Esta constante es buscada bro  
   
 
   if (tipo == 'video') {
@@ -17,6 +17,14 @@ function AtomoImagen({imagen, textoAlt, tipo = 'album'}) { // En default es Albu
   if (tipo == 'cancion') {
     return (
       <div className="espacio-imagen cancion">
+        <img src={imagen} alt={textoAlt} className="imagen" />
+        {botonPlay}
+      </div>
+    );
+  }
+  if (tipo === 'mini') {
+    return (
+      <div className="espacio-imagen mini">
         <img src={imagen} alt={textoAlt} className="imagen" />
         {botonPlay}
       </div>

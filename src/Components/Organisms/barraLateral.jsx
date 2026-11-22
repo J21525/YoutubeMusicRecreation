@@ -2,7 +2,7 @@ import ItemMenu from '../Molecules/menuItem.jsx';
 import PlaylistItem from '../Molecules/PlaylistItem.jsx';
 import AtomoBoton from '../Atoms/botton.jsx';
 
-function Sidebar({ estaLogueado = true, alCambiarSesion }) {
+function barraLateral({ estaLogueado = true, alCambiarSesion }) {
   const opcionesMenu = [
     {
       id: 'inicio',
@@ -94,4 +94,4 @@ function Sidebar({ estaLogueado = true, alCambiarSesion }) {
   );
 }
 
-export default Sidebar;
+export default barraLateral;
