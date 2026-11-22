@@ -181,4 +181,76 @@
     right: 0;
     border-right-color: var(--border);
   }
+
+
+
+  /*Hasta aquí son estilo default de React*/
+
+  /*Par GeneralText */
+  .texto-secundario {
+    font-size: 16px;
+    color: beige;
+  }
+  .titulo-seccion {
+    font-size: 28px;
+    color: white;
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  .titulo-cancion {
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    margin-top: 4px;
+  }
+  .texto-menu {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Estos son para GeneralImage */
+  /* Clase base para todos */
+  espacio-imagen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  /* Para album y cancion ambos van a ser el mismo espacio así que... */
+  .espacio-imagen.album { 
+    width: 160px;
+    height: 160px;
+  }
+  
+  /*Un poquito más ancho esta vaina*/
+  .espacio-imagen.video { 
+    width: 300px;
+    height: 160px;
+  } 
+
+ /*Estos van a ser los iconos pequeños del Menú Lateral*/
+  .espacio-imagen.icono {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+  }
+
+  /*Para las imagenes dentro de la imagen se reescaleen supuestamente*/
+  .imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Chatgepeteada bro */
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /*Talvez lo podemos cambiar a Polygon, ese use una vez*/
+    font-size: 28px;
+    color: white;
+    text-shadow: 0 2px 8px black;
+  }
 }
