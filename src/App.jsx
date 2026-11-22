@@ -79,7 +79,7 @@ function App() {
         <Navbar
           estaLogueado={estaLogueado}
           alCambiarSesion={manejarSesion}
-          fotoPerfil="https://placehold.co/100x100/333333/ffffff?text=U"
+          fotoPerfil="/images/cf.jpg"
         />
 
         <main className="contenido-principal">
