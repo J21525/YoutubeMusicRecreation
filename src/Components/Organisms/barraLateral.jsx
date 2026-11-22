@@ -9,6 +9,7 @@ function barraLateral({ estaLogueado = true, alCambiarSesion }) {
       id: 'inicio',
       etiqueta: 'Principal',
       activo: true,
+      to: '/',
       icono: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/></svg>",
     },
     {
@@ -59,12 +60,7 @@ function barraLateral({ estaLogueado = true, alCambiarSesion }) {
       <nav>
         <ul className="lista-menu">
           {opcionesMenu.map((item) => (
-            <ItemMenu
-              key={item.id}
-              icono={item.icono}
-              etiqueta={item.etiqueta}
-              activo={item.activo}
-            />
+            <ItemMenu key={item.id} icono={item.icono} etiqueta={item.etiqueta} activo={item.activo} to={item.to} />
           ))}
         </ul>
       </nav>

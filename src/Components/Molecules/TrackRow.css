@@ -1,0 +1,27 @@
+/* TrackRow.css */
+.track-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 60px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.track-row:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.track-row.activo {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.track-row-number,
+.track-row-duration {
+  font-size: 13px;
+  color: #aaaaaa;
+}
+
+.track-row-info {
+  min-width: 0;
+}

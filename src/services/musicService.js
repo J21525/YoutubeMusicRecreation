@@ -56,3 +56,25 @@ export const scrobbleSong = async (songId) => {
     console.error('Scrobble failed', error);
   }
 };
+
+export const getAlbumDetails = async (albumId) => {
+  const { data } = await navidromeClient.get('/getAlbum', { params: { id: albumId } });
+  return unwrap(data).album; // incluye album.song[]
+};
+
+export const getArtistDetails = async (artistId) => {
+  const { data } = await navidromeClient.get('/getArtist', { params: { id: artistId } });
+  return unwrap(data).artist; // incluye artist.album[]
+};
+
+// Prefiere la letra sincronizada si existe
+export const getLyrics = async (songId) => {
+  const { data } = await navidromeClient.get('/getLyricsBySongId', { params: { id: songId } });
+  const options = unwrap(data).lyricsList?.structuredLyrics ?? [];
+  const best = options.find((option) => option.synced) ?? options[0];
+  if (!best) return null;
+  return {
+    isSynced: Boolean(best.synced),
+    lines: (best.line ?? []).map((line) => ({ startMs: line.start ?? 0, text: line.value })),
+  };
+};

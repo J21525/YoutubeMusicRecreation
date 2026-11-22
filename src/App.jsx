@@ -1,20 +1,15 @@
 import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import Sidebar from './Components/Organisms/barraLateral.jsx';
 import Navbar from './Components/Organisms/Navbar.jsx';
-import BarraGeneros from './Components/Molecules/GenresBar.jsx';
-import HomeSection from './pages/HomeSection.jsx';
-import { HOME_SECTIONS } from './config/homeSections.js';
 import PlayerBar from './Components/Organisms/PlayerBar.jsx';
-import { usePlayerQueue } from './hooks/usePlayerQueue.js';
+import HomePage from './pages/HomePage.jsx';
+import AlbumPage from './pages/AlbumPage.jsx';
+import ArtistPage from './pages/ArtistPage.jsx';
 
 function App() {
   const [estaLogueado, setEstaLogueado] = useState(true);
   const manejarSesion = () => setEstaLogueado(!estaLogueado);
-  const { currentTrack, playItem, playNext, playPrevious } = usePlayerQueue();
-
-  const visibleSections = HOME_SECTIONS.filter(
-    (section) => estaLogueado || !section.requiresLogin
-  );
 
   return (
     <div className="layout-app">
@@ -28,21 +23,15 @@ function App() {
         />
 
         <main className="contenido-principal">
-          <BarraGeneros alSeleccionar={(activo) => console.log('Chip activo:', activo)} />
-          <div className="lista-secciones">
-            {visibleSections.map((section) => (
-              <HomeSection
-                key={section.id}
-                title={section.title}
-                fetchData={section.fetchData}
-                mapper={section.mapper}
-                onPlayItem={playItem}
-              />
-              ))}
-          </div>
+          <Routes>
+            <Route path="/" element={<HomePage estaLogueado={estaLogueado} />} />
+            <Route path="/album/:albumId" element={<AlbumPage />} />
+            <Route path="/artist/:artistId" element={<ArtistPage />} />
+          </Routes>
         </main>
       </div>
-      <PlayerBar track={currentTrack} onNext={playNext} onPrevious={playPrevious} />
+
+      <PlayerBar />
     </div>
   );
 }

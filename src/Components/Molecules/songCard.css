@@ -17,7 +17,6 @@
   gap: 6px;
   flex-shrink: 0; 
   width: 180px;    
-  cursor: pointer;
 }
 
 /* Si la tarjeta es de tipo video, es más ancha pero mantiene la altura */

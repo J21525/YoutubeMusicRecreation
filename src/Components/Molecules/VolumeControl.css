@@ -1,0 +1,16 @@
+/* VolumeControl.css */
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.volume-control input {
+  width: 90px;
+}
+
+.volume-percentage {
+  width: 36px;
+  font-size: 12px;
+  color: #aaaaaa;
+}

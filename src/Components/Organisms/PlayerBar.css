@@ -19,12 +19,14 @@
   gap: 12px;
 }
 
-.player-controls button {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 22px;
-  cursor: pointer;
+.player-info-text {
+  min-width: 0;
+}
+
+.player-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .player-progress {

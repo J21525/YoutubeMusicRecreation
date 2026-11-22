@@ -45,7 +45,11 @@ function CarruselMusica({ tituloSeccion, canciones, onPlayItem }) {
             titulo={item.titulo}
             subtitulo={item.subtitulo}
             tipo={item.tipo}
-            onClick={() => onPlayItem?.(item)}
+            onPlay={() => onPlayItem?.(item)}
+            titleTo={item.titleTo}
+            artist={item.artist}
+            subtitlePrefix={item.subtitlePrefix}
+            subtitleSuffix={item.subtitleSuffix}
           />
         ))}
       </div>

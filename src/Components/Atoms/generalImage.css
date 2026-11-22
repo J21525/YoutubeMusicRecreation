@@ -60,3 +60,7 @@
 .espacio-imagen:hover .play {
   opacity: 1;
 }
+
+.espacio-imagen.clickable {
+  cursor: pointer;
+}

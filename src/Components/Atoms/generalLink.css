@@ -1,0 +1,9 @@
+/* generalLink.css */
+.enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}

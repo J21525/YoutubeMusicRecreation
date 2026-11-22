@@ -1,0 +1,34 @@
+.side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 80px; /* deja libre la barra del reproductor */
+  width: 360px;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: #181818;
+  border-left: 1px solid #333;
+  z-index: 90;
+}
+
+.panel-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.lyrics-line {
+  padding: 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #777777;
+}
+
+.lyrics-line.activa {
+  color: #ffffff;
+}
+
+.lyrics-list.plain .lyrics-line {
+  color: #dddddd;
+}
