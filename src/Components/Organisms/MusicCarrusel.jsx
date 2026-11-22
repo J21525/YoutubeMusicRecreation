@@ -3,7 +3,7 @@ import AtomoTexto from '../Atoms/generalText.jsx';
 import TarjetaCancion from '../Molecules/songCard.jsx';
 import '../Organisms/MusicCarrusel.css';
 
-function CarruselMusica({ tituloSeccion, canciones }) {
+function CarruselMusica({ tituloSeccion, canciones, onPlayItem }) {
   const pistaRef = useRef(null);
 
   const desplazar = (direccion) => {
@@ -38,14 +38,15 @@ function CarruselMusica({ tituloSeccion, canciones }) {
       </div>
 
       <div className="carrusel-pista" ref={pistaRef}>
-        {canciones.map((item, index) => (
+        {canciones.map((item) => (
           <TarjetaCancion
             key={item.id}
             portada={item.portada}
             titulo={item.titulo}
             subtitulo={item.subtitulo}
             tipo={item.tipo}
-        />
+            onClick={() => onPlayItem?.(item)}
+          />
         ))}
       </div>
     </section>
