@@ -2,28 +2,26 @@
 /*Par GeneralText */
 .texto-secundario {
   font-size: 13px;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  color: #aaaaaa;
+  margin: 4px 0 0 0; /* Separación entre el título y el subtítulo */
+  line-height: 1.4;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
 }
 .titulo-seccion {
   font-size: 28px;
   color: white;
-  margin-top: 10px;
-  margin-bottom: 20px;
+  margin: 0;
 }
 .titulo-cancion {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
   color: white;
-  margin-top: 4px;display: -webkit-box;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  margin: 4px 0 0 0;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
 }
 .texto-menu {
   font-size: 15px;
@@ -32,24 +30,27 @@
 
   /* Estos son para GeneralImage */
   /* Clase base para todos */
-espacio-imagen {
+.espacio-imagen {
   position: relative;
-  overflow: hidden;
+  width: 100%;
+  height: 180px;      
   border-radius: 8px;
+  overflow: hidden;   /* Recorta lo que sobresalga */
+  background-color: #1a1a1a;
   flex-shrink: 0;
 }
 
-  /* Para album y cancion ambos van a ser el mismo espacio así que... */
-.espacio-imagen.album { 
-  width: 160px;
-  height: 160px;
+  /*album = cancion aen espacio*/
+.espacio-imagen.album,
+.espacio-imagen.cancion { 
+  width: 180px;
+  height: 180px;
 }
   
   /*Un poquito más ancho esta vaina*/
 .espacio-imagen.video { 
-  width: 300px;
-  height: 160px;
-  aspect-ratio: 16/9;
+  width: 320px;
+  height: 180px;
 } 
 
  /*Estos van a ser los iconos pequeños del Menú Lateral*/
@@ -57,18 +58,19 @@ espacio-imagen {
   width: 24px;
   height: 24px;
   border-radius: 0;
+  background-color: transparent;
 }
 
   /*Para las imagenes dentro de la imagen se reescaleen supuestamente*/
 .imagen {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: cover;  
   display: block;
 }
 
   /* Chatgepeteada bro */
-play {
+.play {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -76,23 +78,26 @@ play {
   width: 44px;
   height: 44px;
   fill: white;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  padding: 10px;
   filter: drop-shadow(0 2px 6px black);
   pointer-events: none;
+  opacity: 0; /* Oculto por defecto en canciones/álbumes */
+  transition: opacity 0.2s ease;
+}
+
+/* En videos siempre se ve el play, y en canciones aparece al hacer hover */
+.espacio-imagen.video .play,
+.espacio-imagen:hover .play {
+  opacity: 1;
 }
 
 /* Para alinear y ordenar Card Song */
-.grid-canciones{
+.grid-canciones {
   display: flex;
   gap: 25px;
   flex-wrap: wrap;
-}
-
-.tarjeta-cancion {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex-shrink: 0;
-  cursor: pointer;
 }
 
 .contenido-principal {
@@ -100,14 +105,23 @@ play {
   max-width: 100%;
   overflow: hidden; 
 }
-.tarjeta-cancion:has(.album), .tarjeta-cancion:has(.cancion) {
-  width: 160px;
-}
-.tarjeta-cancion:has(.video) {
-  width: 285px;
+
+/* 1. La tarjeta (Molécula) */
+.tarjeta-cancion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0; /* Evita que el carrusel aplaste las tarjetas */
+  width: 180px;    /* Ancho estándar para álbumes y canciones */
+  cursor: pointer;
 }
 
-carrusel-header {
+/* Si la tarjeta es de tipo video, es más ancha pero mantiene la misma altura */
+.tarjeta-cancion.tarjeta-video {
+  width: 320px;
+}
+
+.carrusel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -149,5 +163,3 @@ carrusel-header {
 .carrusel-pista::-webkit-scrollbar {
   display: none;
 }
-
-
