@@ -1,15 +1,3 @@
-/* function AtomoImagen({imagen, textoAlt, formato, iconoPlay = false }) { // En default el play no va a aparecer, hasta que sea vídeo
-  if (formato == 'album') return 
-    <div className={`TarjetaAlbum`}>
-      <img src={src} alt={textoAlt} className="imagen" />
-      {iconoPlay && <span className="botonPlay">play</span>}
-    </div> 
-    return <div className={`TarjetaAlbum`}>
-      <img src={src} alt={textoAlt} className="imagen" />
-      {<span className="botonPlay">play</span>}
-    </div>
-} */
-
 function AtomoImagen({imagen, textoAlt, tipo = 'album'}) { // En default es Album, ojito
   const botonPlay = (
     <svg className="play" viewBox="0 0 24 24">
@@ -42,7 +30,7 @@ function AtomoImagen({imagen, textoAlt, tipo = 'album'}) { // En default es Albu
     );
   }
   return (
-    <div className="caja-img album">
+    <div className="espacio-imagen album">
       <img src={imagen} alt={textoAlt} className="imagen"/>
     </div>
   );

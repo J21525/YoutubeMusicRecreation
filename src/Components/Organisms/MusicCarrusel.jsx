@@ -1,0 +1,55 @@
+import { useRef } from 'react';
+import AtomoTexto from '../Atoms/generalText.jsx';
+import TarjetaCancion from '../Molecules/songCard.jsx';
+
+function CarruselMusica({ tituloSeccion, canciones }) {
+  const pistaRef = useRef(null);
+
+  const desplazar = (direccion) => {
+    if (pistaRef.current) {
+      const distancia = direccion == 'izquierda' ? -450 : 450;
+      pistaRef.current.scrollBy({ left: distancia, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <section className="seccion-carrusel">
+      <div className="carrusel-header">
+        <AtomoTexto texto={tituloSeccion} tipo="seccion" />
+        <div className="carrusel-controles">
+          <button
+            type="button"
+            className="btn-carrusel"
+            onClick={() => desplazar('izquierda')}
+            aria-label="Anterior"
+          >
+            ❮
+          </button>
+          <button
+            type="button"
+            className="btn-carrusel"
+            onClick={() => desplazar('derecha')}
+            aria-label="Siguiente"
+          >
+            ❯
+          </button>
+        </div>
+      </div>
+
+      <div className="carrusel-pista" ref={pistaRef}>
+        {canciones.map((item, index) => (
+          <TarjetaCancion
+            key={index}
+            portada={item.portada}
+            titulo={item.titulo}
+            autor={item.autor}
+            vistas={item.vistas}
+            tipo={item.tipo}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default CarruselMusica;
