@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import AtomoTexto from '../Atoms/generalText.jsx';
 import TarjetaCancion from '../Molecules/songCard.jsx';
+import '../Organisms/MusicCarrusel.css';
 
 function CarruselMusica({ tituloSeccion, canciones }) {
   const pistaRef = useRef(null);
@@ -44,7 +45,7 @@ function CarruselMusica({ tituloSeccion, canciones }) {
             titulo={item.titulo}
             subtitulo={item.subtitulo}
             tipo={item.tipo}
-/         >
+        />
         ))}
       </div>
     </section>

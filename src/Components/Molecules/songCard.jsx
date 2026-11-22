@@ -1,5 +1,6 @@
 import AtomoImagen from '../Atoms/generalImage.jsx';
 import AtomoTexto from '../Atoms/generalText.jsx';
+import '../Molecules/songCard.css';
 
 function TarjetaCancion({ portada, titulo, subtitulo, tipo = 'cancion' }) {
   return (

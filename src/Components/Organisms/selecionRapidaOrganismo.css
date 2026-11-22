@@ -1,0 +1,11 @@
+.espacio-imagen.mini {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+}
+
+.espacio-imagen.mini .play {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+}

@@ -1,6 +1,7 @@
 import ItemMenu from '../Molecules/menuItem.jsx';
 import PlaylistItem from '../Molecules/PlaylistItem.jsx';
-import AtomoBoton from '../Atoms/botton.jsx';
+import AtomoBoton from '../Atoms/generalbutton.jsx';
+import '../Organisms/barraLateral.css';
 
 function barraLateral({ estaLogueado = true, alCambiarSesion }) {
   const opcionesMenu = [
@@ -55,8 +56,6 @@ function barraLateral({ estaLogueado = true, alCambiarSesion }) {
           <span className="texto-logo">Music</span>
         </div>
       </div>
-
-      {/* Navegación principal */}
       <nav>
         <ul className="lista-menu">
           {opcionesMenu.map((item) => (
@@ -71,8 +70,6 @@ function barraLateral({ estaLogueado = true, alCambiarSesion }) {
       </nav>
 
       <hr className="sidebar-divisor" />
-
-      {/* Contenido condicional*/}
       {estaLogueado ? (
         <div className="sidebar-playlists-seccion">
           <AtomoBoton texto="+ Nueva playlist" tipo="secundario" />

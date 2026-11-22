@@ -1,3 +1,4 @@
+import '../Atoms/generalbutton.css';
 function AtomoBoton({ texto, tipo = 'secundario', onClick, activo = false }) {
   if (tipo == 'primario') {
     return (

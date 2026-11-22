@@ -1,0 +1,68 @@
+.carrusel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.carrusel-controles {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-carrusel {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #3f3e3e;
+  background-color: transparent;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.btn-carrusel:hover {
+  background-color: #212121;
+}
+
+.carrusel-pista {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+}
+
+.carrusel-pista::-webkit-scrollbar {
+  height: 10px;
+}
+.carrusel-pista::-webkit-scrollbar-track {
+  background: transparent;
+}
+.carrusel-pista::-webkit-scrollbar-thumb{
+  background-color: transparent;
+  border-radius: 999px;
+}
+.carrusel-pista::-webkit-scrollbar-thumb:hover {
+  background-color: #717171;
+}
+.carrusel-pista::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.seccion-carrusel {
+  margin-bottom: 40px;
+}
+.lista-secciones {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+
+
+
+
+

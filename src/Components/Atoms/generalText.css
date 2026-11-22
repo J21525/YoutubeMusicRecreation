@@ -1,0 +1,29 @@
+/*Par GeneralText */
+
+.texto-secundario {
+  font-size: 13px;
+  color: #aaaaaa;
+  margin: 4px 0 0 0; /* Separación entre el título y el subtítulo */
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
+}
+.titulo-seccion {
+  font-size: 28px;
+  color: white;
+  margin: 0;
+}
+.titulo-cancion {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  margin: 4px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
+}
+.texto-menu {
+  font-size: 15px;
+  font-weight: 500;
+}

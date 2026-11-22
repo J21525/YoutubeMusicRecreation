@@ -1,0 +1,51 @@
+/* Barrita de Generos */
+.barra {
+  display: flex;
+  gap: 12px;
+  padding: 0 0 12px 0;
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+
+.barra::-webkit-scrollbar {
+  height: 8px;
+}
+.barra::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.barra::-webkit-scrollbar-thumb {
+  background-color: #717171;
+  border-radius: 999px;
+}
+
+.barra::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-barra {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background-color: rgba(255, 255, 255, .15); /*Copiado de Youtube*/
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-barra:hover {
+  background-color: gray;
+}
+
+.btn-barra.activo {
+  background-color: darkgray;
+}
+
+.btn-barra:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}

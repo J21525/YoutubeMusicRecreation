@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import AtomoBoton from '../Atoms/botton.jsx';
-
+import AtomoBoton from '../Atoms/generalbutton.jsx';
+import '../Molecules/GenresBar.css';
 const ejemplos = [
   'Actívate',
   'Para sentirte bien',

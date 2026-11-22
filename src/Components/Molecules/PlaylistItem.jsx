@@ -1,4 +1,5 @@
 import AtomoTexto from '../Atoms/generalText.jsx';
+import '../Molecules/PlaylistItem.css';
 
 function PlaylistItem({ titulo, subtitulo }) {
   return (

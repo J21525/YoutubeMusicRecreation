@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import AtomoTexto from '../Atoms/generalText.jsx';
-import AtomoBoton from '../Atoms/botton.jsx';
+import AtomoBoton from '../Atoms/generalbutton.jsx';
 import QuickPickItem from '../Molecules/busquedaRapida.jsx';
+import '../Organisms/selecionRapidaOrganismo.css';
 
 function selecionRapidaOrganismo({ tituloSeccion = 'Selección rápida', canciones = [] }) {
   const pistaRef = useRef(null);//hooksito

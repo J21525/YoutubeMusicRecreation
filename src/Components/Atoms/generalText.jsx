@@ -1,3 +1,5 @@
+import '../Atoms/generalText.css'
+
 function AtomoTexto({ texto, tipo = 'secundario' }) {
   if (tipo == 'seccion') 
     return <h2 className="titulo-seccion">{texto}</h2>; // No es título, pero igualmente ocupa jerarquía

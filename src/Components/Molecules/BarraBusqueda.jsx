@@ -1,4 +1,5 @@
 import AtomoInput from '../Atoms/generalInput';
+import '../Molecules/BarraBusqueda.css';
 
 function BarraBusqueda() {
   return (
