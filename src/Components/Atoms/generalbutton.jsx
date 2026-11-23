@@ -1,22 +1,32 @@
+import AtomoIcono from './generalIcon.jsx';
 import '../Atoms/generalbutton.css';
-function AtomoBoton({ texto, tipo = 'secundario', onClick, activo = false }) {
+
+// icono (opcional): nombre de un ícono de generalIcon.jsx
+function AtomoBoton({ texto, tipo = 'secundario', onClick, activo = false, icono, disabled = false }) {
+  const contenido = (
+    <>
+      {icono && <AtomoIcono nombre={icono} tamano={18} />}
+      {texto}
+    </>
+  );
+
   if (tipo == 'primario') {
     return (
-      <button className="btn-primario" onClick={onClick}>
-        {texto}
+      <button type="button" className="btn-primario" onClick={onClick} disabled={disabled}>
+        {contenido}
       </button>
     );
   }
   if (tipo == 'barra') {
     return (
       <button type="button" className={`btn-barra ${activo ? 'activo' : ''}`} onClick={onClick} aria-pressed={activo}>
-        {texto}
+        {contenido}
       </button>
     );
   }
   return (
-    <button className="btn-secundario" onClick={onClick}>
-      {texto}
+    <button type="button" className="btn-secundario" onClick={onClick} disabled={disabled}>
+      {contenido}
     </button>
   );
 }

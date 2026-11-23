@@ -1,0 +1,74 @@
+.playlist-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 240px;
+  padding: 12px;
+  background-color: #212121;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.playlist-picker-message {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #cccccc;
+}
+
+.playlist-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.playlist-picker-list button {
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-picker-list button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.playlist-picker-form {
+  display: flex;
+  gap: 6px;
+}
+
+.playlist-picker-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+}
+
+.playlist-picker-form button {
+  padding: 6px 10px;
+  background-color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.playlist-picker-form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

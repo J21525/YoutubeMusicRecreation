@@ -1,16 +1,23 @@
 import AtomoTexto from '../Atoms/generalText.jsx';
+import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/QueueItem.css';
 
-function QueueItem({ track, isActive, onSelect }) {
+function QueueItem({ track, isActive, onSelect, onRemove }) {
+  const handleClick = (event) => {
+    if (event.target.closest('button')) return;
+    onSelect();
+  };
+
   return (
-    <li className={`queue-item${isActive ? ' activo' : ''}`} onClick={onSelect}>
-      <img className="queue-item-cover" src={track.coverUrl} alt={track.title} />
+    <li className={`queue-item${isActive ? ' activo' : ''}`} onClick={handleClick}>
+      <img className="queue-item-cover" src={track.coverUrl} alt="" loading="lazy" />
       <div className="queue-item-info">
         <AtomoTexto texto={track.title} tipo="cancion" />
         <AtomoTexto texto={track.artist} />
       </div>
       <span className="queue-item-duration">{formatTime(track.duration)}</span>
+      <AtomoIconButton icono="close" etiqueta="Quitar de la cola" tamano={18} onClick={onRemove} />
     </li>
   );
 }

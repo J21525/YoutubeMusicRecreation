@@ -1,4 +1,4 @@
-import BarraGeneros from '../Components/Molecules/GenresBar.jsx';
+import GenreChips from './GenreChips.jsx';
 import HomeSection from './HomeSection.jsx';
 import { HOME_SECTIONS } from '../config/homeSections.js';
 import { usePlayer } from '../hooks/usePlayer.js';
@@ -12,7 +12,7 @@ function HomePage({ estaLogueado }) {
 
   return (
     <>
-      <BarraGeneros alSeleccionar={(activo) => console.log('Chip activo:', activo)} />
+      <GenreChips />
       <div className="lista-secciones">
         {visibleSections.map((section) => (
           <HomeSection

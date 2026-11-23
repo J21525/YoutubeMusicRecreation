@@ -1,0 +1,92 @@
+.page-section {
+  margin-bottom: 40px;
+}
+
+.page-section > .titulo-seccion {
+  margin-bottom: 16px;
+}
+
+.page-title {
+  margin-bottom: 20px;
+}
+
+/* Cuadrícula de 12 columnas para páginas de detalle: contenido principal 9 + panel lateral 3 */
+.detail-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+.detail-main {
+  grid-column: span 9;
+  min-width: 0;
+}
+
+.detail-aside {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .detail-main,
+  .detail-aside {
+    grid-column: 1 / -1;
+  }
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin: 32px 0;
+}
+
+.page-quicklinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.create-playlist-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.create-playlist-form input {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+  padding: 8px 14px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: white;
+  font-size: 14px;
+}
+
+.create-playlist-form input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.page-header-row .titulo-seccion {
+  margin: 0;
+}
+
+.search-top {
+  margin-bottom: 32px;
+}

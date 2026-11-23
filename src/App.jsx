@@ -5,28 +5,76 @@ import Navbar from './Components/Organisms/Navbar.jsx';
 import PlayerBar from './Components/Organisms/PlayerBar.jsx';
 import HomePage from './pages/HomePage.jsx';
 import AlbumPage from './pages/AlbumPage.jsx';
+import AlbumsPage from './pages/AlbumsPage.jsx';
 import ArtistPage from './pages/ArtistPage.jsx';
+import ArtistsPage from './pages/ArtistsPage.jsx';
+import FavoritesPage from './pages/FavoritesPage.jsx';
+import GenrePage from './pages/GenrePage.jsx';
+import GenresPage from './pages/GenresPage.jsx';
+import PlaylistPage from './pages/PlaylistPage.jsx';
+import PlaylistsPage from './pages/PlaylistsPage.jsx';
+import SearchPage from './pages/SearchPage.jsx';
+import TracksPage from './pages/TracksPage.jsx';
+import { useMediaQuery } from './hooks/useMediaQuery.js';
+import './layout.css';
+import './pages/pages.css';
 
 function App() {
   const [estaLogueado, setEstaLogueado] = useState(true);
-  const manejarSesion = () => setEstaLogueado(!estaLogueado);
+  const manejarSesion = () => {
+    setEstaLogueado(!estaLogueado);
+  };
+
+  // En pantallas grandes la barra lateral empieza visible; en pequeñas, oculta
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(isDesktop);
+  const [wasDesktop, setWasDesktop] = useState(isDesktop);
+  if (wasDesktop !== isDesktop) {
+    // Al cruzar el punto de quiebre (por ejemplo, al girar la tablet) reiniciamos el estado
+    setWasDesktop(isDesktop);
+    setIsSidebarOpen(isDesktop);
+  }
+
+  const toggleSidebar = () => setIsSidebarOpen((open) => !open);
+  // En pantallas pequeñas el panel se cierra al elegir un destino
+  const handleNavigate = () => {
+    if (!isDesktop) setIsSidebarOpen(false);
+  };
 
   return (
-    <div className="layout-app">
-      <Sidebar estaLogueado={estaLogueado} alCambiarSesion={manejarSesion} />
+    <div className={`layout-app ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+      <Sidebar
+        estaLogueado={estaLogueado}
+        alCambiarSesion={manejarSesion}
+        isOpen={isSidebarOpen}
+        onToggleSidebar={toggleSidebar}
+        onNavigate={handleNavigate}
+      />
+      <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />
 
       <div className="contenedor-derecho">
         <Navbar
           estaLogueado={estaLogueado}
           alCambiarSesion={manejarSesion}
           fotoPerfil="/images/cf.jpg"
+          isSidebarOpen={isSidebarOpen}
+          onToggleSidebar={toggleSidebar}
         />
 
         <main className="contenido-principal">
           <Routes>
             <Route path="/" element={<HomePage estaLogueado={estaLogueado} />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/albums" element={<AlbumsPage />} />
             <Route path="/album/:albumId" element={<AlbumPage />} />
+            <Route path="/tracks" element={<TracksPage />} />
+            <Route path="/artists" element={<ArtistsPage />} />
             <Route path="/artist/:artistId" element={<ArtistPage />} />
+            <Route path="/genres" element={<GenresPage />} />
+            <Route path="/genre/:genreName" element={<GenrePage />} />
+            <Route path="/playlists" element={<PlaylistsPage />} />
+            <Route path="/playlist/:playlistId" element={<PlaylistPage />} />
+            <Route path="/search" element={<SearchPage />} />
           </Routes>
         </main>
       </div>

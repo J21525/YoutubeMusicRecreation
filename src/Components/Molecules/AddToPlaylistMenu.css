@@ -1,0 +1,19 @@
+.playlist-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.playlist-popover {
+  position: absolute;
+  right: 0;
+  z-index: 120;
+}
+
+.playlist-popover.down {
+  top: 100%;
+}
+
+.playlist-popover.up {
+  bottom: 100%;
+  margin-bottom: 6px;
+}

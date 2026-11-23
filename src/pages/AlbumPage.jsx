@@ -1,62 +1,100 @@
 import { useParams } from 'react-router-dom';
 import AtomoImagen from '../Components/Atoms/generalImage.jsx';
 import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
 import AtomoEnlace from '../Components/Atoms/generalLink.jsx';
-import TrackRow from '../Components/Molecules/TrackRow.jsx';
+import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
+import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
+import ExternalLinks from '../Components/Molecules/ExternalLinks.jsx';
+import TagList from '../Components/Molecules/TagList.jsx';
+import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import TrackList from '../Components/Organisms/TrackList.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
-import { usePlayer } from '../hooks/usePlayer.js';
+import { useSongList } from '../hooks/useSongList.js';
 import { getAlbumDetails } from '../services/musicService.js';
-import { getCoverArtUrl } from '../services/navidromeClient.js';
-import { mapSongToTrack } from '../utils/mappers.js';
-import { formatTime } from '../utils/formatTime.js';
-import './AlbumPage.css';
+import { getAlbumCoverUrl } from '../utils/mappers.js';
+import { formatBytes, formatDuration } from '../utils/formatTime.js';
+import { buildAlbumLinks } from '../utils/externalLinks.js';
+
+// Navidrome entrega los géneros de varias formas según la versión; unificamos
+const readGenres = (album) => {
+  if (album.genres?.length) return album.genres.map((genre) => genre.name);
+  if (album.genre) return album.genre.split(/[;/]/).map((genre) => genre.trim()).filter(Boolean);
+  return [];
+};
 
 function AlbumPage() {
   const { albumId } = useParams();
   const { data: album, isLoading, error } = useRemoteData(getAlbumDetails, albumId);
-  const { playQueue, currentTrack } = usePlayer();
+  const { toTracks, listPropsFor, playAll } = useSongList();
 
-  if (isLoading) return <p>Cargando álbum...</p>;
-  if (error || !album) return <p>No se pudo cargar el álbum.</p>;
+  if (isLoading) return <EmptyState message="Cargando álbum..." />;
+  if (error || !album) return <EmptyState message="No se pudo cargar el álbum." />;
 
-  const tracks = (album.song ?? []).map(mapSongToTrack);
-  const details = [album.year, `${album.songCount} canciones`, formatTime(album.duration)]
+  const songs = album.song ?? [];
+  const totalSize = songs.reduce((sum, song) => sum + (song.size ?? 0), 0);
+  const totalPlays = album.playCount ?? songs.reduce((sum, song) => sum + (song.playCount ?? 0), 0);
+
+  const details = [
+    album.year,
+    `${songs.length} pistas`,
+    formatDuration(album.duration),
+    totalSize > 0 && formatBytes(totalSize),
+    `${totalPlays} reproducciones`,
+  ]
     .filter(Boolean)
-    .join(' - ');
+    .join(' • ');
+
+  const genres = readGenres(album).map((name) => ({
+    id: name,
+    label: name,
+    to: `/genre/${encodeURIComponent(name)}`,
+  }));
+  const labels = (album.recordLabels ?? []).map((label) => ({ id: label.name, label: label.name }));
+  const links = buildAlbumLinks({
+    name: album.name,
+    artist: album.artist,
+    musicBrainzId: album.musicBrainzId,
+  });
 
   return (
-    <section className="album-page">
-      <header className="album-header">
-        <AtomoImagen
-          imagen={getCoverArtUrl(album.coverArt, 400)}
-          textoAlt={album.name}
-          tipo="album"
-          onClick={() => playQueue(tracks)}
-        />
-        <div className="album-header-info">
-          <AtomoTexto texto={album.name} tipo="seccion" />
-          <AtomoTexto>
-            <AtomoEnlace texto={album.artist} to={`/artist/${album.artistId}`} />
-            {` - ${details}`}
-          </AtomoTexto>
-          <AtomoBoton texto="Reproducir" tipo="primario" onClick={() => playQueue(tracks)} />
-        </div>
-      </header>
-
-      <ul className="track-list">
-        {tracks.map((track, index) => (
-          <TrackRow
-            key={track.id}
-            number={index + 1}
-            title={track.title}
-            artist={track.artist}
-            duration={track.duration}
-            isActive={currentTrack?.id === track.id}
-            onPlay={() => playQueue(tracks, index)}
+    <section>
+      <DetailHeader
+        image={
+          <AtomoImagen
+            imagen={getAlbumCoverUrl(album, 500)}
+            textoAlt={album.name}
+            tipo="grande"
+            onClick={() => playAll(songs)}
           />
-        ))}
-      </ul>
+        }
+        label="Álbum"
+        title={album.name}
+        meta={
+          <>
+            <AtomoTexto texto={details} />
+            <AtomoTexto>
+              {album.artistId ? (
+                <AtomoEnlace texto={album.artist} to={`/artist/${album.artistId}`} />
+              ) : (
+                album.artist
+              )}
+            </AtomoTexto>
+          </>
+        }
+      >
+        <PlaybackActions tracks={toTracks(songs)} />
+      </DetailHeader>
+
+      <div className="detail-layout">
+        <div className="detail-main">
+          <TrackList songs={songs} lead="number" showPlays {...listPropsFor(songs)} />
+        </div>
+        <aside className="detail-aside">
+          <TagList title="Géneros" items={genres} />
+          <TagList title="Sello discográfico" items={labels} />
+          <ExternalLinks links={links} />
+        </aside>
+      </div>
     </section>
   );
 }

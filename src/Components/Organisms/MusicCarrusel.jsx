@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import AtomoTexto from '../Atoms/generalText.jsx';
+import AtomoIcono from '../Atoms/generalIcon.jsx';
 import TarjetaCancion from '../Molecules/songCard.jsx';
 import '../Organisms/MusicCarrusel.css';
 
@@ -24,7 +25,7 @@ function CarruselMusica({ tituloSeccion, canciones, onPlayItem }) {
             onClick={() => desplazar('izquierda')}
             aria-label="Anterior"
           >
-            ❮
+            <AtomoIcono nombre="chevron-left" tamano={20} />
           </button>
           <button
             type="button"
@@ -32,7 +33,7 @@ function CarruselMusica({ tituloSeccion, canciones, onPlayItem }) {
             onClick={() => desplazar('derecha')}
             aria-label="Siguiente"
           >
-            ❯
+            <AtomoIcono nombre="chevron-right" tamano={20} />
           </button>
         </div>
       </div>
@@ -45,7 +46,7 @@ function CarruselMusica({ tituloSeccion, canciones, onPlayItem }) {
             titulo={item.titulo}
             subtitulo={item.subtitulo}
             tipo={item.tipo}
-            onPlay={() => onPlayItem?.(item)}
+            onPlay={() => onPlayItem?.(item, canciones)}
             titleTo={item.titleTo}
             artist={item.artist}
             subtitlePrefix={item.subtitlePrefix}

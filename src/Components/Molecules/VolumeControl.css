@@ -1,8 +1,7 @@
-/* VolumeControl.css */
 .volume-control {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .volume-control input {
@@ -13,4 +12,10 @@
   width: 36px;
   font-size: 12px;
   color: #aaaaaa;
+}
+
+@media (max-width: 760px) {
+  .volume-control {
+    display: none;
+  }
 }

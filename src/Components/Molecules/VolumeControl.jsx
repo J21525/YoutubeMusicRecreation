@@ -3,7 +3,8 @@ import '../Molecules/VolumeControl.css';
 
 function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
   const displayVolume = isMuted ? 0 : volume;
-  const icon = displayVolume === 0 ? '🔇' : displayVolume < 0.5 ? '🔉' : '🔊';
+  const icon =
+    displayVolume === 0 ? 'volume-mute' : displayVolume < 0.5 ? 'volume-low' : 'volume-high';
 
   return (
     <div className="volume-control">

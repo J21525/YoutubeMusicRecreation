@@ -1,0 +1,79 @@
+/* ---------- Estructura general ----------
+   Escritorio: la barra lateral ocupa 2 de 12 columnas (entre 220 y 280 px) y el contenido el resto.
+   Dentro del contenido se usa una cuadrícula de 12 columnas (ver pages/pages.css).
+   Menos de 1024 px: la barra lateral pasa a ser un panel que se desliza sobre el contenido. */
+
+.layout-app {
+  display: grid;
+  grid-template-columns: clamp(220px, 16.67vw, 280px) minmax(0, 1fr);
+  min-height: 100vh;
+  align-items: start;
+}
+
+.layout-app.sidebar-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layout-app.sidebar-closed .sidebar-lateral {
+  display: none;
+}
+
+.contenedor-derecho {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contenido-principal {
+  padding: 32px 40px calc(var(--player-height) + 32px);
+  min-width: 0;
+  overflow-x: clip; /* evita scroll horizontal sin recortar los menús desplegables */
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .layout-app,
+  .layout-app.sidebar-closed {
+    display: block;
+  }
+
+  .sidebar-lateral,
+  .layout-app.sidebar-closed .sidebar-lateral {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 85vw);
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .layout-app.sidebar-open .sidebar-lateral {
+    transform: none;
+  }
+
+  .layout-app.sidebar-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (max-width: 900px) {
+  .contenido-principal {
+    padding: 20px 16px calc(var(--player-height) + 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-lateral {
+    transition: none;
+  }
+}

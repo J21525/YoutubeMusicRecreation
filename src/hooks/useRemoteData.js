@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+// Pide un dato a partir de un parámetro. Si el parámetro cambia, vuelve a pedirlo.
+// Para peticiones sin parámetro usa null como segundo argumento.
 export const useRemoteData = (fetchData, argument) => {
   const [result, setResult] = useState({ argument: undefined, data: null, error: null });
 

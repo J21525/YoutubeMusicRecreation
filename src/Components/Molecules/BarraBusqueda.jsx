@@ -1,17 +1,35 @@
-import AtomoInput from '../Atoms/generalInput';
+import AtomoInput from '../Atoms/generalInput.jsx';
+import AtomoIcono from '../Atoms/generalIcon.jsx';
+import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import '../Molecules/BarraBusqueda.css';
 
-function BarraBusqueda() {
+function BarraBusqueda({ value, onChange, onSubmit }) {
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    onSubmit?.();
+  };
+
   return (
-    <div className="contenedor-busqueda">
-      <svg className="icono-lupa" viewBox="0 0 24 24" width="20" height="20">
-        <path
-          fill="currentColor"
-          d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+    <form className="contenedor-busqueda" role="search" onSubmit={handleSubmit}>
+      <span className="icono-lupa">
+        <AtomoIcono nombre="search" tamano={20} />
+      </span>
+      <AtomoInput
+        placeholder="Buscar canciones, álbumes, artistas o listas"
+        etiqueta="Buscar"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value && (
+        <AtomoIconButton
+          icono="close"
+          etiqueta="Borrar búsqueda"
+          tamano={18}
+          onClick={() => onChange('')}
         />
-      </svg>
-      <AtomoInput placeholder="Buscar canciones, álbumes, artistas o pódcasts" />
-    </div>
+      )}
+    </form>
   );
 }
+
 export default BarraBusqueda;

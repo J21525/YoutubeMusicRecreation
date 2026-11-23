@@ -1,24 +1,34 @@
+import AtomoIcono from './generalIcon.jsx';
 import '../Atoms/generalImage.css'
 
-const PlayIcon = () => (
-  <svg className="play" viewBox="0 0 24 24">
-    <path d="M8 5v14l11-7z" />
-  </svg>
-);
-
+// tipos: album | cancion | video | mini | icono | grande | artista | artista-grande
 function AtomoImagen({ imagen, textoAlt, tipo = 'album', onClick }) {
   const isClickable = typeof onClick === 'function';
   const showPlay =
     tipo === 'video' || tipo === 'cancion' || tipo === 'mini' || (isClickable && tipo !== 'icono');
 
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick(event);
+    }
+  };
+
   return (
     <div
       className={`espacio-imagen ${tipo}${isClickable ? ' clickable' : ''}`}
       onClick={onClick}
+      onKeyDown={isClickable ? handleKeyDown : undefined}
       role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      aria-label={isClickable ? `Reproducir ${textoAlt}` : undefined}
     >
-      <img src={imagen} alt={textoAlt} className="imagen" />
-      {showPlay && <PlayIcon />}
+      <img src={imagen} alt={textoAlt} className="imagen" loading="lazy" />
+      {showPlay && (
+        <span className="play">
+          <AtomoIcono nombre="play" tamano={24} />
+        </span>
+      )}
     </div>
   );
 }

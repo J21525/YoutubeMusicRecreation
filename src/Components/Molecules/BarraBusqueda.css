@@ -5,12 +5,18 @@
   background-color: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 8px;
-  padding: 8px 16px;
+  padding: 4px 8px 4px 16px;
   width: 100%;
   max-width: 480px;
+  min-width: 0;
+}
+
+.contenedor-busqueda:focus-within {
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .icono-lupa {
+  display: flex;
   color: #aaaaaa;
   flex-shrink: 0;
 }
@@ -22,22 +28,10 @@
   color: #ffffff;
   font-size: 14px;
   width: 100%;
+  min-width: 0;
+  padding: 6px 0;
 }
 
 .input-busqueda::placeholder {
   color: #aaaaaa;
-}
-
-
-.layout-app {
-  display: flex;
-  min-height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6) 100%; /* Copiado de Youtube Music xd*/
-}
-
-.contenedor-derecho {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }

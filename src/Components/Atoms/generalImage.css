@@ -1,28 +1,28 @@
-    /* Clase base para todos */
+/* Clase base para todos */
 .espacio-imagen {
   position: relative;
   width: 100%;
-  height: 180px;      
+  height: 180px;
   border-radius: 8px;
-  overflow: hidden;   /* Recorta lo que sobresalga */
+  overflow: hidden; /* Recorta lo que sobresalga */
   background-color: #1a1a1a;
   flex-shrink: 0;
 }
 
-  /*album = cancion aen espacio*/
+/* album = cancion en espacio */
 .espacio-imagen.album,
-.espacio-imagen.cancion { 
+.espacio-imagen.cancion {
   width: 180px;
   height: 180px;
 }
-  
-  /*Un poquito más ancho esta vaina*/
-.espacio-imagen.video { 
+
+/* Un poquito más ancho */
+.espacio-imagen.video {
   width: 320px;
   height: 180px;
-} 
+}
 
- /*Estos van a ser los iconos pequeños del Menú Lateral*/
+/* Iconos pequeños del menú */
 .espacio-imagen.icono {
   width: 24px;
   height: 24px;
@@ -30,14 +30,43 @@
   background-color: transparent;
 }
 
-  /*Para las imagenes dentro de la imagen se reescaleen supuestamente*/
+/* Portada grande de las páginas de detalle (álbum, lista) */
+.espacio-imagen.grande {
+  width: 250px;
+  height: 250px;
+}
+
+/* Fotos de artistas: círculo */
+.espacio-imagen.artista {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+}
+
+.espacio-imagen.artista-grande {
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+}
+
+.espacio-imagen.clickable {
+  cursor: pointer;
+}
+
+.espacio-imagen.clickable:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Las imágenes dentro de la imagen se reescalan */
 .imagen {
   width: 100%;
   height: 100%;
-  object-fit: cover;  
+  object-fit: cover;
   display: block;
 }
 
+/* Botón de play sobre la portada */
 .play {
   position: absolute;
   top: 50%;
@@ -45,22 +74,29 @@
   transform: translate(-50%, -50%);
   width: 44px;
   height: 44px;
-  fill: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
   background-color: black;
   border-radius: 50%;
-  padding: 10px;
   filter: drop-shadow(0 2px 6px black);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-    /* En videos siempre se ve el play, y en canciones aparece al hacer hover */
+/* En videos siempre se ve el play; en lo demás aparece al pasar el mouse */
 .espacio-imagen.video .play,
-.espacio-imagen:hover .play {
+.espacio-imagen:hover .play,
+.espacio-imagen:focus-visible .play {
   opacity: 1;
 }
 
-.espacio-imagen.clickable {
-  cursor: pointer;
+@media (max-width: 640px) {
+  .espacio-imagen.grande,
+  .espacio-imagen.artista-grande {
+    width: 160px;
+    height: 160px;
+  }
 }

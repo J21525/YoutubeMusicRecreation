@@ -22,7 +22,7 @@ export const useMusicList = (fetchFunction, mapper) => {
     return () => {
       isCancelled = true;
     };
-  }, []); // [] = solo una vez, al montar
+  }, [fetchFunction, mapper]);
 
   return { items, isLoading, error };
 };

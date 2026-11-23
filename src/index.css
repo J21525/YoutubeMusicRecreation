@@ -1,3 +1,20 @@
+:root {
+  /* Altura de la barra del reproductor: los demás elementos dejan ese espacio libre */
+  --player-height: 80px;
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --player-height: 112px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --player-height: 132px;
+  }
+}
+
 body {
   margin: 0;
   background: black;
@@ -7,4 +24,9 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+button,
+input {
+  font-family: inherit;
 }

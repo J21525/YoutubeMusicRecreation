@@ -2,13 +2,22 @@
   position: fixed;
   top: 0;
   right: 0;
-  bottom: 80px; /* deja libre la barra del reproductor */
+  bottom: var(--player-height);
   width: 360px;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 24px;
   overflow-y: auto;
   background-color: #181818;
   border-left: 1px solid #333;
   z-index: 90;
+}
+
+.side-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .panel-list {
@@ -18,11 +27,30 @@
 }
 
 .lyrics-line {
+  display: block;
+  width: 100%;
   padding: 8px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
   color: #777777;
+}
+
+button.lyrics-line {
+  cursor: pointer;
+}
+
+button.lyrics-line:hover {
+  color: #cccccc;
+}
+
+button.lyrics-line:focus-visible {
+  outline: 2px solid #ffffff;
+  border-radius: 4px;
 }
 
 .lyrics-line.activa {
@@ -31,4 +59,11 @@
 
 .lyrics-list.plain .lyrics-line {
   color: #dddddd;
+}
+
+@media (max-width: 640px) {
+  .side-panel {
+    width: 100%;
+    border-left: none;
+  }
 }

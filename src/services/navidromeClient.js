@@ -31,6 +31,6 @@ export const getCoverArtUrl = (coverArtId, size = 300) => {
 };
 
 export const getStreamUrl = (songId) => {
-  const query = new URLSearchParams({ ...authParams, id: songId });
+  const query = new URLSearchParams({ ...authParams, id: songId, format: 'raw' });
   return `${API_PATH}/stream?${query}`;
 };

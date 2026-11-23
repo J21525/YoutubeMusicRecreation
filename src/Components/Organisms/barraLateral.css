@@ -1,13 +1,12 @@
-/* Estilos de la Sidebar*/
+/* Barra lateral. En pantallas grandes ocupa su columna; en pequeñas es un panel deslizante (ver layout.css) */
 .sidebar-lateral {
-  width: 240px;
+  box-sizing: border-box;
   min-height: 100vh;
   background-color: #030303;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   padding: 12px;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -17,30 +16,15 @@
 .sidebar-logo-contenedor {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 6px 12px 20px 12px;
-}
-
-.btn-hamburguesa {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-hamburguesa:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  gap: 12px;
+  padding: 6px 4px 20px 4px;
 }
 
 .logo-yt-music {
   display: flex;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .texto-logo {
@@ -63,6 +47,7 @@
   border: none;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   margin: 16px 8px;
+  width: 100%;
 }
 
 .sidebar-playlists-seccion {
@@ -70,11 +55,11 @@
   flex-direction: column;
   gap: 16px;
   padding: 0 8px;
+  min-height: 0;
 }
 
 .sidebar-playlists-seccion .btn-secundario {
   width: 100%;
-  text-align: center;
 }
 
 .lista-playlists {
@@ -93,7 +78,7 @@
   padding: 8px 12px;
 }
 
-.sidebar-sin-sesion .btn-secundario {
+.sidebar-sin-sesion .btn-primario {
   width: 100%;
 }
 
@@ -102,22 +87,4 @@
   color: #aaaaaa;
   line-height: 1.4;
   margin: 0;
-}
-
-@media (max-width: 768px) {
-  .sidebar-lateral {
-    width: 72px;
-    padding: 12px 6px;
-  }
-  .texto-logo,
-  .texto-menu,
-  .sidebar-playlists-seccion,
-  .sidebar-sin-sesion,
-  .sidebar-divisor {
-    display: none;
-  }
-  .item-menu {
-    justify-content: center;
-    padding: 12px;
-  }
 }

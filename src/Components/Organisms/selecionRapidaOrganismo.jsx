@@ -4,7 +4,7 @@ import AtomoBoton from '../Atoms/generalbutton.jsx';
 import QuickPickItem from '../Molecules/busquedaRapida.jsx';
 import '../Organisms/selecionRapidaOrganismo.css';
 
-function selecionRapidaOrganismo({ tituloSeccion = 'Selección rápida', canciones = [] }) {
+function SelecionRapidaOrganismo({ tituloSeccion = 'Selección rápida', canciones = [] }) {
   const pistaRef = useRef(null);//hooksito
   const moverScroll = (direccion) => {
     if (pistaRef.current) {
@@ -40,4 +40,4 @@ function selecionRapidaOrganismo({ tituloSeccion = 'Selección rápida', cancion
   );
 }
 
-export default selecionRapidaOrganismo;
+export default SelecionRapidaOrganismo;

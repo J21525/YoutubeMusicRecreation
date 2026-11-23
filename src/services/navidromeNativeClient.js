@@ -12,6 +12,7 @@ const login = async () => {
   return data.token;
 };
 
+// Guardamos la "promesa" para que varias peticiones simultáneas hagan un solo login
 const getToken = () => {
   if (!tokenPromise) {
     tokenPromise = login().catch((error) => {
@@ -29,6 +30,7 @@ nativeClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Si el token expiró (401), hacemos login de nuevo y reintentamos una vez
 nativeClient.interceptors.response.use(undefined, async (error) => {
   if (error.response?.status === 401 && !error.config._retried) {
     error.config._retried = true;

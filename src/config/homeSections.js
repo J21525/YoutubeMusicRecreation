@@ -1,7 +1,7 @@
 import { getAlbumList, getPlaylists, getTopSongs } from '../services/musicService';
 import { mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers';
 
-const SECTION_SIZE = 25;
+const SECTION_SIZE = 20; // cuántos elementos trae cada sección
 
 export const HOME_SECTIONS = [
   {
