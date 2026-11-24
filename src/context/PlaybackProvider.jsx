@@ -90,21 +90,27 @@ function PlaybackProvider({ children }) {
     playNext();
   };
 
+  // Datos de la pista leídos de forma segura: antes de reproducir nada, `track` es null.
+  // (Leer `track.id` directamente dentro de un manejador rompe la app con el React Compiler,
+  // porque evalúa esas propiedades al renderizar, incluso cuando aún no hay canción.)
+  const trackId = track?.id;
+  const trackDuration = track?.duration ?? 0;
+
   const handleTimeUpdate = (event) => {
     const audio = event.currentTarget;
     setCurrentTime(audio.currentTime);
+    if (!trackId) return;
 
     // Cuenta como reproducción al llegar a la mitad (máximo 4 minutos)
-    const threshold = Math.min((toFiniteDuration(audio.duration) || track.duration || 0) / 2, 240);
-    const alreadyCounted = scrobbledTrackIdRef.current === track.id;
+    const threshold = Math.min((toFiniteDuration(audio.duration) || trackDuration) / 2, 240);
+    const alreadyCounted = scrobbledTrackIdRef.current === trackId;
     if (!alreadyCounted && threshold > 0 && audio.currentTime >= threshold) {
-      scrobbledTrackIdRef.current = track.id;
-      scrobbleSong(track.id);
+      scrobbledTrackIdRef.current = trackId;
+      scrobbleSong(trackId);
     }
   };
 
   // Controles del sistema (teclas multimedia, pantalla de bloqueo)
-  const trackId = track?.id;
   const trackTitle = track?.title;
   const trackArtist = track?.artist;
   const trackAlbum = track?.album;
@@ -137,7 +143,7 @@ function PlaybackProvider({ children }) {
   const value = {
     isPlaying,
     currentTime,
-    duration: duration || track?.duration || 0,
+    duration: duration || trackDuration,
     volume,
     isMuted,
     seekTo,
@@ -153,7 +159,7 @@ function PlaybackProvider({ children }) {
       {track && (
         <audio
           ref={audioRef}
-          src={getStreamUrl(track.id)}
+          src={getStreamUrl(trackId)}
           autoPlay
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}

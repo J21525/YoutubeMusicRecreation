@@ -9,6 +9,7 @@ import PlayerProvider from './context/PlayerProvider.jsx'
 import PlaybackProvider from './context/PlaybackProvider.jsx'
 import LibraryProvider from './context/LibraryProvider.jsx'
 import UiProvider from './context/UiProvider.jsx'
+import ErrorBoundary from './Components/Organisms/ErrorBoundary.jsx'
 import { applySettingsToDocument, readStoredSettings } from './utils/settingsStorage.js'
 
 // Aplicamos tema y tamaños antes del primer dibujo para que no haya un "parpadeo" de colores
@@ -16,6 +17,7 @@ applySettingsToDocument(readStoredSettings())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <ErrorBoundary>
     <SettingsProvider>
       <DataProvider>
         <BrowserRouter>
@@ -31,5 +33,6 @@ createRoot(document.getElementById('root')).render(
         </BrowserRouter>
       </DataProvider>
     </SettingsProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )
