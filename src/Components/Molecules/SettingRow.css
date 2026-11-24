@@ -1,0 +1,32 @@
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.08);
+}
+
+.setting-row-text {
+  min-width: 0;
+}
+
+.setting-row-text .texto-secundario {
+  margin-top: 2px;
+  /* Las descripciones pueden ser largas: que se lean enteras en varias líneas */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.setting-row-control {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

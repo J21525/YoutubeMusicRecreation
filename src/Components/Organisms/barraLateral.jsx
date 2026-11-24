@@ -10,12 +10,10 @@ import { getPlaylists } from '../../services/musicService.js';
 import '../Organisms/barraLateral.css';
 
 // isOpen: si está visible. onToggleSidebar: oculta/muestra. onNavigate: se llama al elegir un destino
-function Sidebar({ estaLogueado = true, alCambiarSesion, isOpen = true, onToggleSidebar, onNavigate }) {
+function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
   const navigate = useNavigate();
   const { playlistsVersion } = useLibrary();
   const { data: playlists } = useRemoteData(getPlaylists, playlistsVersion);
-
-  const visibleItems = MENU_ITEMS.filter((item) => estaLogueado || !item.requiresLogin);
 
   const handleNewPlaylist = () => {
     navigate('/playlists?new=1');
@@ -33,7 +31,7 @@ function Sidebar({ estaLogueado = true, alCambiarSesion, isOpen = true, onToggle
 
       <nav aria-label="Secciones">
         <ul className="lista-menu">
-          {visibleItems.map((item) => (
+          {MENU_ITEMS.map((item) => (
             <ItemMenu
               key={item.id}
               icono={item.icon}
@@ -47,27 +45,20 @@ function Sidebar({ estaLogueado = true, alCambiarSesion, isOpen = true, onToggle
 
       <hr className="sidebar-divisor" />
 
-      {estaLogueado ? (
-        <div className="sidebar-playlists-seccion">
-          <AtomoBoton texto="Nueva lista" tipo="secundario" icono="plus" onClick={handleNewPlaylist} />
-          <ul className="lista-playlists">
-            {(playlists ?? []).map((playlist) => (
-              <PlaylistItem
-                key={playlist.id}
-                titulo={playlist.name}
-                subtitulo={`${playlist.songCount ?? 0} canciones`}
-                to={`/playlist/${playlist.id}`}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="sidebar-sin-sesion">
-          <p className="texto-invitado">Inicia sesión para ver tu biblioteca y tus listas de reproducción.</p>
-          <AtomoBoton texto="Sign in" tipo="primario" onClick={alCambiarSesion} />
-        </div>
-      )}
+      <div className="sidebar-playlists-seccion">
+        <AtomoBoton texto="Nueva lista" tipo="secundario" icono="plus" onClick={handleNewPlaylist} />
+        <ul className="lista-playlists">
+          {(playlists ?? []).map((playlist) => (
+            <PlaylistItem
+              key={playlist.id}
+              titulo={playlist.name}
+              subtitulo={`${playlist.songCount ?? 0} canciones`}
+              to={`/playlist/${playlist.id}`}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </ul>
+      </div>
     </aside>
   );
 }

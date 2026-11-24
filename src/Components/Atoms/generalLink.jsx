@@ -3,9 +3,9 @@ import '../Atoms/generalLink.css';
 
 // tipo "cancion": se dibuja como título (reusa el estilo de AtomoTexto)
 // cualquier otro tipo: enlace dentro de una línea de texto
-function AtomoEnlace({ texto, to, tipo = 'secundario' }) {
+function AtomoEnlace({ texto, to, tipo = 'secundario', onClick }) {
   const link = (
-    <Link to={to} className="enlace">
+    <Link to={to} className="enlace" onClick={onClick}>
       {texto}
     </Link>
   );

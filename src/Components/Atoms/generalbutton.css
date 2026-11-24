@@ -6,7 +6,7 @@
   gap: 8px;
   border-radius: 999px; /* Forma cilíndrica */
   padding: 8px 16px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.1s;
@@ -15,24 +15,24 @@
 
 /* Blanco: Sign in, Reproducir... */
 .btn-primario {
-  background-color: white;
-  color: #000000;
+  background-color: var(--accent);
+  color: var(--on-accent);
   border: none;
 }
 
 .btn-primario:hover:not(:disabled) {
-  background-color: beige;
+  background-color: var(--accent-soft);
 }
 
 /* Oscuro: cerrar sesión, más, etc. */
 .btn-secundario {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgb(var(--fg-rgb) / 0.1);
+  color: var(--text);
+  border: 1px solid rgb(var(--fg-rgb) / 0.2);
 }
 
 .btn-secundario:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgb(var(--fg-rgb) / 0.2);
 }
 
 .btn-primario:disabled,
@@ -43,6 +43,6 @@
 
 .btn-primario:focus-visible,
 .btn-secundario:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }

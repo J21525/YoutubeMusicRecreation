@@ -1,6 +1,6 @@
 .grid-artistas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) - 10px), 1fr));
   gap: 28px 20px;
 }
 
@@ -31,7 +31,13 @@
 }
 
 .tarjeta-artista:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 8px;
+}
+
+/* Dentro de un carrusel la tarjeta tiene el ancho de las demás tarjetas */
+.carrusel-pista .tarjeta-artista {
+  flex-shrink: 0;
+  width: var(--card-width);
 }

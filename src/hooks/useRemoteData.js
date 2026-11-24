@@ -1,31 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getFunctionId } from '../utils/functionId.js';
 
-// Pide un dato a partir de un parámetro. Si el parámetro cambia, vuelve a pedirlo.
-// Para peticiones sin parámetro usa null como segundo argumento.
+// Pide un dato a partir de un parámetro y lo guarda en la caché de datos.
+// - Si el parámetro cambia, pide el nuevo dato (o reutiliza el guardado).
+// - Para peticiones sin parámetro usa null como segundo argumento.
+// IMPORTANTE: fetchData debe ser una función estable (definida fuera del componente),
+// porque su identidad forma parte de la clave de caché.
 export const useRemoteData = (fetchData, argument) => {
-  const [result, setResult] = useState({ argument: undefined, data: null, error: null });
+  const query = useQuery({
+    queryKey: [getFunctionId(fetchData), argument ?? null],
+    queryFn: async () => (await fetchData(argument)) ?? null,
+  });
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    fetchData(argument)
-      .then((data) => {
-        if (!isCancelled) setResult({ argument, data, error: null });
-      })
-      .catch((error) => {
-        if (!isCancelled) setResult({ argument, data: null, error });
-      });
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [fetchData, argument]);
-
-  // Si el resultado guardado es de otro parámetro, seguimos "cargando"
-  const isCurrent = result.argument === argument;
   return {
-    data: isCurrent ? result.data : null,
-    error: isCurrent ? result.error : null,
-    isLoading: !isCurrent,
+    data: query.data ?? null,
+    error: query.error ?? null,
+    isLoading: query.isPending,
+    isFetching: query.isFetching,
   };
 };

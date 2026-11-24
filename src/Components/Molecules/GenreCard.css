@@ -11,7 +11,7 @@
   min-height: 110px;
   padding: 16px;
   border-radius: 8px;
-  color: white;
+  color: var(--text);
   text-decoration: none;
   min-width: 0;
   transition: transform 0.15s;
@@ -22,10 +22,10 @@
 }
 
 .tarjeta-genero .titulo-cancion {
-  font-size: 17px;
+  font-size: calc(17px * var(--text-scale));
 }
 
 .tarjeta-genero:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }

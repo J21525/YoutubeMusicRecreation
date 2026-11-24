@@ -55,6 +55,7 @@ function SearchPage() {
   const [filter, setFilter] = useState(null); // null = todo
   const { playItem } = usePlayer();
   const { listPropsFor, playAll } = useSongList();
+  const searchListProps = listPropsFor(data?.songs ?? []);
 
   if (!query) return <EmptyState message="Escribe algo en la barra de búsqueda para encontrar música." />;
   if (isLoading) return <EmptyState message={`Buscando "${query}"...`} />;
@@ -129,7 +130,10 @@ function SearchPage() {
             songs={limit(data.songs)}
             lead="cover"
             showAlbum
-            {...listPropsFor(data.songs)}
+            showToolbar={false}
+            {...searchListProps}
+            // La cola se arma con todos los resultados, aunque aquí se vea solo una parte
+            onPlaySong={(index) => searchListProps.onPlaySong(index)}
           />
         </section>
       )}

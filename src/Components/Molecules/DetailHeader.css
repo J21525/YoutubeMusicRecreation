@@ -15,8 +15,8 @@
 
 .detail-header-info .texto-secundario {
   white-space: normal;
-  font-size: 14px;
-  color: #d0d0d0;
+  font-size: calc(14px * var(--text-scale));
+  color: var(--text-soft);
 }
 
 .detail-header-actions {

@@ -1,7 +1,7 @@
 /* Cuadrícula adaptable: se acomoda sola según el ancho disponible */
 .grid-canciones {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
   gap: 24px 20px;
 }
 
@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 6px;
   flex-shrink: 0;
-  width: 180px;
+  width: var(--card-width);
   min-width: 0;
 }
 

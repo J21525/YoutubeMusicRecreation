@@ -4,7 +4,7 @@
   justify-content: center;
   background: none;
   border: none;
-  color: #aaaaaa;
+  color: var(--text-muted);
   padding: 8px;
   border-radius: 50%;
   cursor: pointer;
@@ -12,13 +12,13 @@
 }
 
 .btn-icono:hover:not(:disabled) {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  background-color: rgb(var(--fg-rgb) / 0.1);
 }
 
 .btn-icono.activo {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  background-color: rgb(var(--fg-rgb) / 0.15);
 }
 
 .btn-icono:disabled {
@@ -27,18 +27,29 @@
 }
 
 .btn-icono:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
 /* El botón principal de play/pausa: círculo blanco */
 .btn-icono.grande {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: var(--accent);
+  color: var(--on-accent);
   padding: 10px;
 }
 
 .btn-icono.grande:hover:not(:disabled) {
-  background-color: #e6e6e6;
-  color: #000000;
+  background-color: var(--text-soft);
+  color: var(--on-accent);
+}
+
+/* Mientras se recargan datos, el ícono gira */
+.btn-icono.girando svg {
+  animation: icon-spin 0.9s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

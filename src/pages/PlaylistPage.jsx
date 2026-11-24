@@ -30,7 +30,7 @@ function PlaylistPage() {
   if (isLoading) return <EmptyState message="Cargando lista..." />;
   if (error || !playlist) return <EmptyState message="No se pudo cargar la lista." />;
 
-  const handleRemoveSong = async (index) => {
+  const handleRemoveSong = async (_song, index) => {
     try {
       await removeSongFromPlaylist(playlistId, index);
       notifyPlaylistsChanged();

@@ -19,6 +19,12 @@ export const mapSongToTrack = (song) => ({
   album: song.album,
   duration: song.duration,
   coverUrl: getSongCoverUrl(song, 300),
+  // Datos extra para la pantalla de reproducción
+  year: song.year || null,
+  genre: song.genre ?? song.genres?.[0]?.name ?? null,
+  suffix: song.suffix ?? null,
+  bitRate: song.bitRate ?? null,
+  starred: Boolean(song.starred),
 });
 
 export const mapSongToCard = (song) => ({

@@ -1,8 +1,16 @@
 import AtomoTexto from '../Components/Atoms/generalText.jsx';
 import GenreCard from '../Components/Molecules/GenreCard.jsx';
-import EmptyState from '../Components/Molecules/EmptyState.jsx';
+import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { getGenres } from '../services/musicService.js';
+
+const SORT_OPTIONS = {
+  value: { label: 'Nombre', type: 'text', getValue: (genre) => genre.value },
+  songCount: { label: 'Canciones', type: 'number', getValue: (genre) => genre.songCount },
+  albumCount: { label: 'Álbumes', type: 'number', getValue: (genre) => genre.albumCount },
+};
+const INITIAL_SORT = { key: 'songCount', direction: 'desc' };
+const getSearchText = (genre) => genre.value;
 
 function GenresPage() {
   const { data: genres, isLoading, error } = useRemoteData(getGenres, null);
@@ -12,16 +20,23 @@ function GenresPage() {
       <div className="page-title">
         <AtomoTexto texto="Géneros" tipo="seccion" />
       </div>
-      {isLoading && <EmptyState message="Cargando géneros..." />}
-      {error && <EmptyState message="No se pudieron cargar los géneros." />}
-      {genres && genres.length === 0 && <EmptyState message="Tu biblioteca no tiene géneros todavía." />}
-      {genres && (
-        <div className="grid-generos">
-          {genres.map((genre) => (
-            <GenreCard key={genre.value} genre={genre} />
-          ))}
-        </div>
-      )}
+      <CollectionBrowser
+        items={genres ?? []}
+        sortOptions={SORT_OPTIONS}
+        initialSort={INITIAL_SORT}
+        getSearchText={getSearchText}
+        searchPlaceholder="Filtrar por nombre"
+        isLoading={isLoading}
+        error={error}
+        emptyMessage="Tu biblioteca no tiene géneros todavía."
+        renderItems={(visibleGenres) => (
+          <div className="grid-generos">
+            {visibleGenres.map((genre) => (
+              <GenreCard key={genre.value} genre={genre} />
+            ))}
+          </div>
+        )}
+      />
     </section>
   );
 }

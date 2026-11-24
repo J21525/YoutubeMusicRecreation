@@ -1,15 +1,13 @@
 /* Barra lateral. En pantallas grandes ocupa su columna; en pequeñas es un panel deslizante (ver layout.css) */
 .sidebar-lateral {
   box-sizing: border-box;
-  min-height: 100vh;
-  background-color: #030303;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 0;
+  background-color: var(--bg-chrome);
+  border-right: 1px solid rgb(var(--fg-rgb) / 0.1);
   padding: 12px;
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  height: 100%;
   overflow-y: auto;
 }
 
@@ -28,8 +26,8 @@
 }
 
 .texto-logo {
-  color: white;
-  font-size: 20px;
+  color: var(--text);
+  font-size: calc(20px * var(--text-scale));
   font-weight: 700;
   letter-spacing: -0.5px;
 }
@@ -45,7 +43,7 @@
 
 .sidebar-divisor {
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgb(var(--fg-rgb) / 0.12);
   margin: 16px 8px;
   width: 100%;
 }
@@ -71,20 +69,3 @@
   gap: 4px;
 }
 
-.sidebar-sin-sesion {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 8px 12px;
-}
-
-.sidebar-sin-sesion .btn-primario {
-  width: 100%;
-}
-
-.texto-invitado {
-  font-size: 12px;
-  color: #aaaaaa;
-  line-height: 1.4;
-  margin: 0;
-}

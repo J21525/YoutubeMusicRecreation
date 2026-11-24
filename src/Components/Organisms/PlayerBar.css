@@ -1,48 +1,25 @@
+/* Pie permanente de la cuadrícula (ver layout.css): ocupa su propia fila y nunca tapa contenido */
 .player-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--player-height);
+  position: relative;
+  z-index: 60; /* por encima de la pantalla de reproducción, para que los menús que se abren hacia arriba se vean */
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 260px) auto;
-  grid-template-areas: 'controls progress info actions';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr);
+  grid-template-areas: 'info center actions';
   align-items: center;
-  column-gap: 20px;
-  padding: 0 20px;
-  background-color: #212121;
-  border-top: 1px solid #333;
-  color: #fff;
-  z-index: 100;
+  column-gap: 24px;
+  padding: 10px 20px;
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text);
 }
 
-.player-controls {
-  grid-area: controls;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.player-progress {
-  grid-area: progress;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  min-width: 0;
-}
-
-.player-progress input {
-  flex: 1;
-  min-width: 0;
-}
-
+/* Todo lo relacionado con la pista (portada y nombre) queda a la izquierda */
 .player-info {
   grid-area: info;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -50,45 +27,83 @@
   min-width: 0;
 }
 
-.player-cover {
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
-  object-fit: cover;
+.player-info-text .titulo-cancion,
+.player-info-text .texto-secundario {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-cover-button {
   flex-shrink: 0;
-  background-color: #1a1a1a;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.player-cover-button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.player-cover {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: var(--surface-2);
+}
+
+.player-center {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .player-actions {
   grid-area: actions;
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 2px;
 }
 
-/* Tablets: la barra pasa a dos filas (información y controles arriba, progreso abajo) */
+/* Tablets: información y acciones arriba, controles y progreso debajo */
 @media (max-width: 1100px) {
-  .player-bar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      'info controls actions'
-      'progress progress progress';
-    row-gap: 2px;
-    padding: 6px 16px;
-  }
-}
-
-/* Celulares: tres filas */
-@media (max-width: 640px) {
   .player-bar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'info actions'
-      'controls controls'
-      'progress progress';
+      'center center';
+    row-gap: 4px;
+    padding: 8px 16px;
+  }
+}
+
+/* Celulares: se ocultan las acciones menos importantes */
+@media (max-width: 640px) {
+  .player-bar {
+    column-gap: 8px;
   }
 
-  .player-controls {
-    justify-content: center;
+  .player-actions .volume-control {
+    display: none;
+  }
+
+  .player-cover {
+    width: 44px;
+    height: 44px;
   }
 }

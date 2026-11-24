@@ -1,0 +1,82 @@
+.mix-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--card-width);
+  height: var(--card-width);
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  text-align: left;
+  color: #ffffff; /* sobre un degradado de color: siempre texto claro */
+  background: linear-gradient(
+    145deg,
+    hsl(var(--mix-hue) 55% 38%),
+    hsl(calc(var(--mix-hue) + 40) 60% 18%)
+  );
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.mix-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.mix-card:disabled {
+  cursor: progress;
+}
+
+.mix-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.mix-card-icon {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  opacity: 0.85;
+}
+
+.mix-card-title {
+  font-size: calc(18px * var(--text-scale));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mix-card-description {
+  font-size: calc(12px * var(--text-scale));
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mix-card-play {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  padding: 8px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mix-card:hover .mix-card-play,
+.mix-card:focus-visible .mix-card-play,
+.mix-card:disabled .mix-card-play {
+  opacity: 1;
+}
+
+.mix-card:disabled .mix-card-play svg {
+  animation: icon-spin 0.9s linear infinite;
+}

@@ -5,7 +5,7 @@
   grid-template-columns: var(--cols);
   align-items: center;
   column-gap: 8px;
-  padding: 6px 12px;
+  padding: var(--row-pad-y) 12px;
 }
 
 .track-row {
@@ -15,27 +15,27 @@
 }
 
 .track-row:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--fg-rgb) / 0.08);
 }
 
 .track-row.activo {
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgb(var(--fg-rgb) / 0.14);
 }
 
 .track-row-lead {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #aaaaaa;
-  font-size: 13px;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--text-scale));
 }
 
 .track-row-cover {
-  width: 44px;
-  height: 44px;
+  width: var(--row-cover);
+  height: var(--row-cover);
   border-radius: 4px;
   object-fit: cover;
-  background-color: #1a1a1a;
+  background-color: var(--surface-2);
 }
 
 .track-row-main {
@@ -44,8 +44,8 @@
 
 .track-row-cell {
   min-width: 0;
-  font-size: 13px;
-  color: #aaaaaa;
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -57,7 +57,7 @@
 }
 
 .track-row-heart .btn-icono.activo {
-  color: #ff5a7a;
+  color: var(--heart);
   background-color: transparent;
 }
 

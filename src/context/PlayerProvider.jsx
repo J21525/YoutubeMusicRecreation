@@ -84,6 +84,14 @@ function PlayerProvider({ children }) {
     setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
   };
 
+  // Cola automática: agrega canciones al final y avanza a la primera de ellas
+  const appendAndAdvance = (tracks) => {
+    if (tracks.length === 0) return;
+    setQueue((current) => [...current, ...tracks]);
+    setOriginalQueue((original) => (original ? [...original, ...tracks] : original));
+    setCurrentIndex((index) => index + 1);
+  };
+
   const removeFromQueue = (index) => {
     if (index < 0 || index >= queue.length) return;
     const removed = queue[index];
@@ -165,6 +173,7 @@ function PlayerProvider({ children }) {
     playPrevious,
     enqueueNext,
     enqueueLast,
+    appendAndAdvance,
     removeFromQueue,
     clearQueue,
     toggleShuffle,

@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: rgb(var(--fg-rgb) / 0.12);
+  border: 1px solid rgb(var(--fg-rgb) / 0.15);
   border-radius: 8px;
   padding: 4px 8px 4px 16px;
   width: 100%;
@@ -12,12 +12,12 @@
 }
 
 .contenedor-busqueda:focus-within {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: rgb(var(--fg-rgb) / 0.5);
 }
 
 .icono-lupa {
   display: flex;
-  color: #aaaaaa;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -25,13 +25,13 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #ffffff;
-  font-size: 14px;
+  color: var(--text);
+  font-size: calc(14px * var(--text-scale));
   width: 100%;
   min-width: 0;
   padding: 6px 0;
 }
 
 .input-busqueda::placeholder {
-  color: #aaaaaa;
+  color: var(--text-muted);
 }

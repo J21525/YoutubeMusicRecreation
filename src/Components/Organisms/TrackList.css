@@ -2,12 +2,12 @@
   padding-top: 8px;
   padding-bottom: 8px;
   margin-bottom: 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12px;
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.12);
+  font-size: calc(12px * var(--text-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #aaaaaa;
+  color: var(--text-muted);
 }
 
 .track-list-head-lead {
@@ -18,4 +18,35 @@
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.track-list-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track-list-sort.col-time,
+.track-list-sort.col-plays {
+  justify-content: center;
+}
+
+.track-list-sort:hover,
+.track-list-sort.activo {
+  color: var(--text);
+}
+
+.track-list-sort:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

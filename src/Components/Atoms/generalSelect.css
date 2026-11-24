@@ -1,0 +1,19 @@
+.select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.2);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: calc(14px * var(--text-scale));
+  cursor: pointer;
+  max-width: 100%;
+}
+
+.select:hover {
+  border-color: rgb(var(--fg-rgb) / 0.4);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

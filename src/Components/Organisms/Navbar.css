@@ -3,14 +3,17 @@
   align-items: center;
   gap: 12px;
   padding: 12px 40px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: #030303;
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.1);
+  background-color: var(--bg-chrome);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
-.navbar-superior .acciones-usuario {
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-left: auto;
   flex-shrink: 0;
 }
@@ -18,16 +21,5 @@
 @media (max-width: 900px) {
   .navbar-superior {
     padding: 10px 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  .navbar-superior .acciones-usuario {
-    gap: 8px;
-  }
-  .navbar-superior .btn-primario,
-  .navbar-superior .btn-secundario {
-    padding: 6px 10px;
-    font-size: 12px;
   }
 }

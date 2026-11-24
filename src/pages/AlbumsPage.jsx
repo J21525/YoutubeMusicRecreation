@@ -1,38 +1,47 @@
 import AtomoTexto from '../Components/Atoms/generalText.jsx';
-import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
-import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
-import { usePagedList } from '../hooks/usePagedList.js';
+import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
+import { useFullCollection } from '../hooks/useFullCollection.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { getAlbumList } from '../services/musicService.js';
 import { mapAlbumToCard } from '../utils/mappers.js';
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 500; // lo máximo que permite la API por petición
 const fetchAlbumsPage = (offset, size) => getAlbumList('alphabeticalByName', size, offset);
+
+const SORT_OPTIONS = {
+  name: { label: 'Título', type: 'text', getValue: (album) => album.name },
+  artist: { label: 'Artista', type: 'text', getValue: (album) => album.artist },
+  year: { label: 'Año', type: 'number', getValue: (album) => album.year },
+  songCount: { label: 'Canciones', type: 'number', getValue: (album) => album.songCount },
+  duration: { label: 'Duración', type: 'number', getValue: (album) => album.duration },
+};
+const INITIAL_SORT = { key: 'name', direction: 'asc' };
+const getSearchText = (album) => `${album.name} ${album.artist ?? ''}`;
 
 function AlbumsPage() {
   const { playItem } = usePlayer();
-  const { items, hasMore, isLoading, error, loadMore } = usePagedList(fetchAlbumsPage, PAGE_SIZE);
+  const { items, isLoading, isLoadingMore, error } = useFullCollection(fetchAlbumsPage, PAGE_SIZE);
 
   return (
     <section>
       <div className="page-title">
         <AtomoTexto texto="Álbumes" tipo="seccion" />
       </div>
-      {error && <EmptyState message="No se pudieron cargar los álbumes." />}
-      {!error && (items.length > 0 || !isLoading) && (
-        <CardGrid
-          items={items.map(mapAlbumToCard)}
-          onPlayItem={playItem}
-          emptyMessage="Tu biblioteca no tiene álbumes todavía."
-        />
-      )}
-      {isLoading && <EmptyState message="Cargando álbumes..." />}
-      {hasMore && !isLoading && !error && (
-        <div className="load-more">
-          <AtomoBoton texto="Cargar más" onClick={loadMore} />
-        </div>
-      )}
+      <CollectionBrowser
+        items={items}
+        sortOptions={SORT_OPTIONS}
+        initialSort={INITIAL_SORT}
+        getSearchText={getSearchText}
+        searchPlaceholder="Filtrar por título o artista"
+        isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
+        error={error}
+        emptyMessage="Tu biblioteca no tiene álbumes todavía."
+        renderItems={(visibleAlbums) => (
+          <CardGrid items={visibleAlbums.map(mapAlbumToCard)} onPlayItem={playItem} />
+        )}
+      />
     </section>
   );
 }

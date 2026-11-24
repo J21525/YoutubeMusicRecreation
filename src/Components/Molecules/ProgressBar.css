@@ -1,0 +1,16 @@
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.progress-time {
+  flex-shrink: 0;
+  min-width: 36px;
+  font-size: calc(12px * var(--text-scale));
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

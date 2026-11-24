@@ -3,6 +3,9 @@ import { Routes, Route } from 'react-router-dom';
 import Sidebar from './Components/Organisms/barraLateral.jsx';
 import Navbar from './Components/Organisms/Navbar.jsx';
 import PlayerBar from './Components/Organisms/PlayerBar.jsx';
+import SidePanel from './Components/Organisms/SidePanel.jsx';
+import NowPlayingScreen from './Components/Organisms/NowPlayingScreen.jsx';
+import SettingsDialog from './Components/Organisms/SettingsDialog.jsx';
 import HomePage from './pages/HomePage.jsx';
 import AlbumPage from './pages/AlbumPage.jsx';
 import AlbumsPage from './pages/AlbumsPage.jsx';
@@ -19,12 +22,9 @@ import { useMediaQuery } from './hooks/useMediaQuery.js';
 import './layout.css';
 import './pages/pages.css';
 
+// La cuadrícula de la app (ver layout.css): barra lateral | contenido | panel, y la barra de
+// reproducción como pie permanente. La pantalla de reproducción cubre solo la fila de arriba.
 function App() {
-  const [estaLogueado, setEstaLogueado] = useState(true);
-  const manejarSesion = () => {
-    setEstaLogueado(!estaLogueado);
-  };
-
   // En pantallas grandes la barra lateral empieza visible; en pequeñas, oculta
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setIsSidebarOpen] = useState(isDesktop);
@@ -43,27 +43,15 @@ function App() {
 
   return (
     <div className={`layout-app ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-      <Sidebar
-        estaLogueado={estaLogueado}
-        alCambiarSesion={manejarSesion}
-        isOpen={isSidebarOpen}
-        onToggleSidebar={toggleSidebar}
-        onNavigate={handleNavigate}
-      />
+      <Sidebar isOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} onNavigate={handleNavigate} />
       <div className="sidebar-backdrop" onClick={toggleSidebar} aria-hidden="true" />
 
       <div className="contenedor-derecho">
-        <Navbar
-          estaLogueado={estaLogueado}
-          alCambiarSesion={manejarSesion}
-          fotoPerfil="/images/cf.jpg"
-          isSidebarOpen={isSidebarOpen}
-          onToggleSidebar={toggleSidebar}
-        />
+        <Navbar isSidebarOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} />
 
         <main className="contenido-principal">
           <Routes>
-            <Route path="/" element={<HomePage estaLogueado={estaLogueado} />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/albums" element={<AlbumsPage />} />
             <Route path="/album/:albumId" element={<AlbumPage />} />
@@ -79,7 +67,10 @@ function App() {
         </main>
       </div>
 
+      <SidePanel />
+      <NowPlayingScreen />
       <PlayerBar />
+      <SettingsDialog />
     </div>
   );
 }

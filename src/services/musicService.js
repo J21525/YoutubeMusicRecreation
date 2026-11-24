@@ -114,9 +114,9 @@ export const getGenres = async () => {
   return [...genres].sort((a, b) => (b.songCount ?? 0) - (a.songCount ?? 0));
 };
 
-export const getSongsByGenre = async (genre) => {
+export const getSongsByGenre = async (genre, count = 500) => {
   const { data } = await navidromeClient.get('/getSongsByGenre', {
-    params: { genre, count: 300 },
+    params: { genre, count },
   });
   return unwrap(data).songsByGenre?.song ?? [];
 };

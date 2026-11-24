@@ -14,7 +14,8 @@ export const useSongList = () => {
     currentTrackId: currentTrack?.id,
     isFavorite,
     onToggleFavorite: toggleFavorite,
-    onPlaySong: (index) => playQueue(toTracks(songs), index),
+    // orderedSongs: las canciones tal como las ve el usuario (filtradas y ordenadas)
+    onPlaySong: (index, orderedSongs) => playQueue(toTracks(orderedSongs ?? songs), index),
   });
 
   const playAll = (songs) => playQueue(toTracks(songs));

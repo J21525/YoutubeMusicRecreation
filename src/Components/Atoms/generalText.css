@@ -1,8 +1,8 @@
 /*Par GeneralText */
 
 .texto-secundario {
-  font-size: 13px;
-  color: #aaaaaa;
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
   margin: 4px 0 0 0; /* Separación entre el título y el subtítulo */
   line-height: 1.4;
   white-space: nowrap;
@@ -10,51 +10,51 @@
   text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
 }
 .titulo-seccion {
-  font-size: 28px;
-  color: white;
+  font-size: calc(28px * var(--text-scale));
+  color: var(--text);
   margin: 0;
 }
 .titulo-cancion {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale));
   font-weight: 600;
-  color: white;
+  color: var(--text);
   margin: 4px 0 0 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis; /* Pone "..." si el texto no cabe */
 }
 .texto-menu {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
   font-weight: 500;
 }
 .titulo-principal {
-  font-size: 48px;
+  font-size: calc(48px * var(--text-scale));
   font-weight: 800;
   line-height: 1.1;
   margin: 0;
-  color: white;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
 .texto-etiqueta {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale));
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #e6e6e6;
+  color: var(--text-soft);
 }
 
 @media (max-width: 900px) {
   .titulo-principal {
-    font-size: 34px;
+    font-size: calc(34px * var(--text-scale));
   }
 }
 
 @media (max-width: 640px) {
   .titulo-principal {
-    font-size: 28px;
+    font-size: calc(28px * var(--text-scale));
   }
   .titulo-seccion {
-    font-size: 22px;
+    font-size: calc(22px * var(--text-scale));
   }
 }

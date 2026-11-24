@@ -4,11 +4,19 @@ import AtomoTexto from '../Components/Atoms/generalText.jsx';
 import AtomoBoton from '../Components/Atoms/generalbutton.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import CardGrid from '../Components/Organisms/CardGrid.jsx';
+import CollectionBrowser from '../Components/Organisms/CollectionBrowser.jsx';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { createPlaylist, getPlaylists } from '../services/musicService.js';
 import { mapPlaylistToCard } from '../utils/mappers.js';
+
+const SORT_OPTIONS = {
+  name: { label: 'Nombre', type: 'text', getValue: (playlist) => playlist.name },
+  songCount: { label: 'Canciones', type: 'number', getValue: (playlist) => playlist.songCount },
+  duration: { label: 'Duración', type: 'number', getValue: (playlist) => playlist.duration },
+};
+const getSearchText = (playlist) => playlist.name;
 
 function PlaylistsPage() {
   const navigate = useNavigate();
@@ -68,15 +76,18 @@ function PlaylistsPage() {
         </form>
       )}
 
-      {isLoading && <EmptyState message="Cargando listas..." />}
-      {error && <EmptyState message="No se pudieron cargar las listas." />}
-      {playlists && (
-        <CardGrid
-          items={playlists.map(mapPlaylistToCard)}
-          onPlayItem={playItem}
-          emptyMessage="Aún no tienes listas. Crea la primera con el botón «Nueva lista»."
-        />
-      )}
+      <CollectionBrowser
+        items={playlists ?? []}
+        sortOptions={SORT_OPTIONS}
+        getSearchText={getSearchText}
+        searchPlaceholder="Filtrar por nombre"
+        isLoading={isLoading}
+        error={error}
+        emptyMessage="Aún no tienes listas. Crea la primera con el botón «Nueva lista»."
+        renderItems={(visiblePlaylists) => (
+          <CardGrid items={visiblePlaylists.map(mapPlaylistToCard)} onPlayItem={playItem} />
+        )}
+      />
     </section>
   );
 }

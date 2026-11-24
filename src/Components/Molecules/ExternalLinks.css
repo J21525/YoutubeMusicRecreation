@@ -18,19 +18,19 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgb(var(--fg-rgb) / 0.2);
   border-radius: 999px;
-  color: #ffffff;
-  font-size: 13px;
+  color: var(--text);
+  font-size: calc(13px * var(--text-scale));
   text-decoration: none;
   transition: background-color 0.2s;
 }
 
 .pill-link:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgb(var(--fg-rgb) / 0.12);
 }
 
 .pill-link:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }

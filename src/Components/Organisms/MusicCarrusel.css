@@ -5,19 +5,25 @@
   margin-bottom: 20px;
 }
 
+.carrusel-titulos {
+  min-width: 0;
+}
+
 .carrusel-controles {
   display: flex;
+  align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .btn-carrusel {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid #3f3e3e;
+  border: 1px solid var(--border);
   background-color: transparent;
-  color: white;
-  font-size: 16px;
+  color: var(--text);
+  font-size: calc(16px * var(--text-scale));
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -26,13 +32,14 @@
 }
 
 .btn-carrusel:hover {
-  background-color: #212121;
+  background-color: var(--surface);
 }
 
 .carrusel-pista {
   display: flex;
   gap: 20px;
   overflow-x: auto;
+  padding-bottom: 6px;
 }
 
 .carrusel-pista::-webkit-scrollbar {
@@ -46,10 +53,10 @@
   border-radius: 999px;
 }
 .carrusel-pista::-webkit-scrollbar-thumb:hover {
-  background-color: #717171;
+  background-color: var(--text-faint);
 }
 .carrusel-pista::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.6);
+  background-color: rgb(var(--fg-rgb) / 0.6);
 }
 
 .seccion-carrusel {
@@ -60,9 +67,3 @@
   flex-direction: column;
   gap: 36px;
 }
-
-
-
-
-
-

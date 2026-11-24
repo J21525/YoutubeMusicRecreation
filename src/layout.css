@@ -1,33 +1,66 @@
 /* ---------- Estructura general ----------
-   Escritorio: la barra lateral ocupa 2 de 12 columnas (entre 220 y 280 px) y el contenido el resto.
-   Dentro del contenido se usa una cuadrícula de 12 columnas (ver pages/pages.css).
-   Menos de 1024 px: la barra lateral pasa a ser un panel que se desliza sobre el contenido. */
+   La app es una cuadrícula de pantalla completa:
+
+       ┌──────────┬───────────────────┬──────────┐
+       │ sidebar  │      main         │  panel   │   ← fila 1: ocupa todo el alto disponible
+       ├──────────┴───────────────────┴──────────┤
+       │              player (footer)            │   ← fila 2: altura propia, nunca tapa nada
+       └─────────────────────────────────────────┘
+
+   Cada zona hace su propio scroll, así el reproductor funciona como un footer permanente
+   y el resto de elementos "choca" con él en vez de quedar debajo. */
 
 .layout-app {
+  position: relative; /* referencia para el panel móvil y la pantalla de reproducción */
   display: grid;
-  grid-template-columns: clamp(220px, 16.67vw, 280px) minmax(0, 1fr);
-  min-height: 100vh;
-  align-items: start;
+  grid-template-columns: clamp(220px, 16.67vw, 280px) minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'sidebar main panel'
+    'player player player';
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .layout-app.sidebar-closed {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'main panel'
+    'player player';
 }
 
 .layout-app.sidebar-closed .sidebar-lateral {
   display: none;
 }
 
+.sidebar-lateral {
+  grid-area: sidebar;
+}
+
 .contenedor-derecho {
+  grid-area: main;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .contenido-principal {
-  padding: 32px 40px calc(var(--player-height) + 32px);
+  flex: 1 0 auto;
+  padding: 32px 40px;
   min-width: 0;
-  overflow-x: clip; /* evita scroll horizontal sin recortar los menús desplegables */
+  overflow-x: clip;
+}
+
+.side-panel {
+  grid-area: panel;
+}
+
+.player-bar {
+  grid-area: player;
 }
 
 .sidebar-backdrop {
@@ -37,7 +70,10 @@
 @media (max-width: 1023px) {
   .layout-app,
   .layout-app.sidebar-closed {
-    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'main'
+      'player';
   }
 
   .sidebar-lateral,
@@ -68,7 +104,7 @@
 
 @media (max-width: 900px) {
   .contenido-principal {
-    padding: 20px 16px calc(var(--player-height) + 24px);
+    padding: 20px 16px;
   }
 }
 

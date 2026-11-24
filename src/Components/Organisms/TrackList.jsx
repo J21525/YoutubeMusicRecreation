@@ -1,13 +1,49 @@
+import { useMemo } from 'react';
 import TrackRow from '../Molecules/TrackRow.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
+import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
+import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
+import AtomoIcono from '../Atoms/generalIcon.jsx';
+import { useCollectionView } from '../../hooks/useCollectionView.js';
 import '../Organisms/TrackList.css';
 
-// Tabla de canciones. Las columnas se adaptan según las opciones y desaparecen en pantallas pequeñas.
+// Cada elemento es { song, originalIndex }: así el orden original sigue disponible al ordenar
+const SORT_OPTIONS = {
+  title: { label: 'Título', type: 'text', getValue: (entry) => entry.song.title },
+  artist: { label: 'Artista', type: 'text', getValue: (entry) => entry.song.artist },
+  album: { label: 'Álbum', type: 'text', getValue: (entry) => entry.song.album },
+  duration: { label: 'Duración', type: 'number', getValue: (entry) => entry.song.duration },
+  plays: { label: 'Reproducciones', type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
+  year: { label: 'Año', type: 'number', getValue: (entry) => entry.song.year ?? 0 },
+};
+
+const getSearchText = (entry) => `${entry.song.title} ${entry.song.artist} ${entry.song.album}`;
+
+// Encabezado de columna: al pulsarlo ordena (ascendente → descendente → orden original)
+function SortHeader({ label, sortKey, sort, onSort, className }) {
+  const isActive = sort?.key === sortKey;
+  return (
+    <button
+      type="button"
+      className={`track-list-sort${isActive ? ' activo' : ''}${className ? ` ${className}` : ''}`}
+      onClick={() => onSort(sortKey)}
+      aria-label={`Ordenar por ${label}`}
+    >
+      {label}
+      {isActive && <AtomoIcono nombre={sort.direction === 'asc' ? 'sort-up' : 'sort-down'} tamano={16} />}
+    </button>
+  );
+}
+
+// Lista de canciones con filtro, orden por columnas y carga progresiva (50 en 50).
+// onPlaySong(index, orderedSongs): la cola se arma con las canciones tal como se ven (filtradas y ordenadas).
+// onRemove(song, originalIndex): índice dentro de la lista original (para listas de reproducción).
 function TrackList({
   songs,
   lead = 'number',
   showAlbum = false,
   showPlays = false,
+  showToolbar = songs.length > 10,
   currentTrackId,
   isFavorite,
   onToggleFavorite,
@@ -15,16 +51,23 @@ function TrackList({
   onRemove,
   emptyMessage = 'No hay canciones para mostrar.',
 }) {
+  const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
+  const view = useCollectionView(entries, { sortOptions: SORT_OPTIONS, getSearchText });
+  const orderedSongs = useMemo(
+    () => view.processedItems.map((entry) => entry.song),
+    [view.processedItems],
+  );
+
   if (songs.length === 0) return <EmptyState message={emptyMessage} />;
 
-  const leadWidth = lead === 'cover' ? '52px' : '36px';
+  const leadWidth = lead === 'cover' ? 'calc(var(--row-cover) + 8px)' : '36px';
   const columns = [
     leadWidth,
     'minmax(0, 2fr)',
     showAlbum && 'minmax(0, 1.2fr)',
-    '56px', // duración
+    '64px', // duración
     '40px', // corazón
-    showPlays && '64px',
+    showPlays && '72px',
     '40px', // acciones
   ]
     .filter(Boolean)
@@ -33,33 +76,58 @@ function TrackList({
 
   return (
     <div className="track-list" style={{ '--cols': columns, '--cols-sm': compactColumns }}>
-      <div className="track-list-header" aria-hidden="true">
+      {showToolbar && (
+        <CollectionToolbar
+          searchText={view.searchText}
+          onSearchChange={view.setSearchText}
+          searchPlaceholder="Filtrar por título, artista o álbum"
+          sortOptions={SORT_OPTIONS}
+          sort={view.sort}
+          onSortKeyChange={view.setSortKey}
+          onToggleDirection={view.toggleDirection}
+          visibleCount={view.visibleCount}
+          filteredCount={view.filteredCount}
+          totalCount={view.totalCount}
+        />
+      )}
+
+      <div className="track-list-header">
         <span className="track-list-head-lead">{lead === 'number' ? '#' : ''}</span>
-        <span>Título</span>
-        {showAlbum && <span className="col-album">Álbum</span>}
-        <span className="col-time">Dur.</span>
+        <SortHeader label="Título" sortKey="title" sort={view.sort} onSort={view.cycleSort} />
+        {showAlbum && (
+          <SortHeader label="Álbum" sortKey="album" sort={view.sort} onSort={view.cycleSort} className="col-album" />
+        )}
+        <SortHeader label="Dur." sortKey="duration" sort={view.sort} onSort={view.cycleSort} className="col-time" />
         <span />
-        {showPlays && <span className="col-plays">Plays</span>}
+        {showPlays && (
+          <SortHeader label="Plays" sortKey="plays" sort={view.sort} onSort={view.cycleSort} className="col-plays" />
+        )}
         <span />
       </div>
 
-      <ul className="track-list-body">
-        {songs.map((song, index) => (
-          <TrackRow
-            key={`${song.id}-${index}`}
-            song={song}
-            index={index}
-            lead={lead}
-            isActive={currentTrackId === song.id}
-            isFavorite={isFavorite(song)}
-            showAlbum={showAlbum}
-            showPlays={showPlays}
-            onPlay={() => onPlaySong(index)}
-            onToggleFavorite={onToggleFavorite}
-            onRemove={onRemove ? () => onRemove(index) : undefined}
-          />
-        ))}
-      </ul>
+      {view.filteredCount === 0 ? (
+        <EmptyState message="Ninguna canción coincide con el filtro." />
+      ) : (
+        <ul className="track-list-body">
+          {view.visibleItems.map((entry, index) => (
+            <TrackRow
+              key={`${entry.song.id}-${entry.originalIndex}`}
+              song={entry.song}
+              index={entry.originalIndex}
+              lead={lead}
+              isActive={currentTrackId === entry.song.id}
+              isFavorite={isFavorite(entry.song)}
+              showAlbum={showAlbum}
+              showPlays={showPlays}
+              onPlay={() => onPlaySong(index, orderedSongs)}
+              onToggleFavorite={onToggleFavorite}
+              onRemove={onRemove ? () => onRemove(entry.song, entry.originalIndex) : undefined}
+            />
+          ))}
+        </ul>
+      )}
+
+      <InfiniteSentinel hasMore={view.hasMore} onVisible={view.showMore} />
     </div>
   );
 }

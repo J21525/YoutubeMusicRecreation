@@ -1,0 +1,99 @@
+/* ---------- Temas ----------
+   Cada paleta solo redefine variables. Los componentes nunca usan colores fijos,
+   así que agregar una paleta nueva es agregar un bloque aquí y una entrada en config/settingsOptions.js */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #000000;
+  --bg-chrome: #030303;
+  --surface: #212121;
+  --surface-2: #181818;
+  --surface-tint: #3b2a2a;
+  --border: #333333;
+  --text: #ffffff;
+  --text-soft: #e6e6e6;
+  --text-muted: #aaaaaa;
+  --text-faint: #717171;
+  --accent: #ffffff;
+  --accent-soft: #e6e6e6;
+  --on-accent: #000000;
+  --heart: #ff5a7a;
+  --fg-rgb: 255 255 255;
+}
+
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg-app: #070b16;
+  --bg-chrome: #0a1020;
+  --surface: #172036;
+  --surface-2: #101828;
+  --surface-tint: #1f2f55;
+  --border: #26324d;
+  --text: #f1f5ff;
+  --text-soft: #dbe4fb;
+  --text-muted: #9aa9c9;
+  --text-faint: #6a7899;
+  --accent: #8fb0ff;
+  --accent-soft: #b4c9ff;
+  --on-accent: #07102a;
+  --heart: #ff6b8b;
+  --fg-rgb: 214 228 255;
+}
+
+:root[data-theme='forest'] {
+  color-scheme: dark;
+  --bg-app: #060b08;
+  --bg-chrome: #08100b;
+  --surface: #17251c;
+  --surface-2: #101b14;
+  --surface-tint: #1f3a29;
+  --border: #25382c;
+  --text: #f0faf3;
+  --text-soft: #d6ecdc;
+  --text-muted: #9bb8a5;
+  --text-faint: #6b8574;
+  --accent: #6fdc97;
+  --accent-soft: #9aebb8;
+  --on-accent: #04170c;
+  --heart: #ff6b8b;
+  --fg-rgb: 214 245 223;
+}
+
+:root[data-theme='wine'] {
+  color-scheme: dark;
+  --bg-app: #0d0609;
+  --bg-chrome: #12080c;
+  --surface: #2a1219;
+  --surface-2: #1d0d12;
+  --surface-tint: #4a1b28;
+  --border: #3e1c27;
+  --text: #fff1f4;
+  --text-soft: #f3d6dd;
+  --text-muted: #c49aa6;
+  --text-faint: #8e6772;
+  --accent: #ff8fa3;
+  --accent-soft: #ffb3c1;
+  --on-accent: #2a0610;
+  --heart: #ff5a7a;
+  --fg-rgb: 255 225 232;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f5f5f7;
+  --bg-chrome: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ececf0;
+  --surface-tint: #e6dede;
+  --border: #d4d4da;
+  --text: #121212;
+  --text-soft: #2b2b2b;
+  --text-muted: #5f5f66;
+  --text-faint: #8a8a92;
+  --accent: #121212;
+  --accent-soft: #3a3a3a;
+  --on-accent: #ffffff;
+  --heart: #e0245e;
+  --fg-rgb: 0 0 0;
+}

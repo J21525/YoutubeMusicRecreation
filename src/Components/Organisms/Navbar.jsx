@@ -1,15 +1,20 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import BarraBusqueda from '../Molecules/BarraBusqueda.jsx';
-import AccionesUsuario from '../Molecules/AccionesUsuarios.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import { useSettings } from '../../hooks/useSettings.js';
+import { useUi } from '../../hooks/useUi.js';
+import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/Navbar.css';
 
-function Navbar({ estaLogueado, alCambiarSesion, fotoPerfil, isSidebarOpen, onToggleSidebar }) {
+function Navbar({ isSidebarOpen, onToggleSidebar }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const timerRef = useRef(null);
+  const { settings } = useSettings();
+  const { openSettings } = useUi();
+  const { reload, isReloading } = useReloadData();
 
   const goToSearch = (value) => {
     const text = value.trim();
@@ -37,11 +42,19 @@ function Navbar({ estaLogueado, alCambiarSesion, fotoPerfil, isSidebarOpen, onTo
         <AtomoIconButton icono="menu" etiqueta="Mostrar menú" onClick={onToggleSidebar} />
       )}
       <BarraBusqueda value={query} onChange={handleChange} onSubmit={handleSubmit} />
-      <AccionesUsuario
-        estaLogueado={estaLogueado}
-        alCambiarSesion={alCambiarSesion}
-        fotoPerfil={fotoPerfil}
-      />
+
+      <div className="navbar-actions">
+        {/* Solo tiene sentido cuando hay datos precargados que actualizar */}
+        {settings.useCache && (
+          <AtomoIconButton
+            icono="refresh"
+            etiqueta="Recargar datos"
+            spinning={isReloading}
+            onClick={reload}
+          />
+        )}
+        <AtomoIconButton icono="settings" etiqueta="Configuración" onClick={openSettings} />
+      </div>
     </header>
   );
 }

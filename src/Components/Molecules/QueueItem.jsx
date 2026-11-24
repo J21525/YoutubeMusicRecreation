@@ -3,14 +3,14 @@ import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/QueueItem.css';
 
-function QueueItem({ track, isActive, onSelect, onRemove }) {
+function QueueItem({ track, isActive, onSelect, onRemove, ref }) {
   const handleClick = (event) => {
     if (event.target.closest('button')) return;
     onSelect();
   };
 
   return (
-    <li className={`queue-item${isActive ? ' activo' : ''}`} onClick={handleClick}>
+    <li ref={ref} className={`queue-item${isActive ? ' activo' : ''}`} onClick={handleClick}>
       <img className="queue-item-cover" src={track.coverUrl} alt="" loading="lazy" />
       <div className="queue-item-info">
         <AtomoTexto texto={track.title} tipo="cancion" />

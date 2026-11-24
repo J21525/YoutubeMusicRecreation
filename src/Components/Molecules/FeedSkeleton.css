@@ -1,0 +1,32 @@
+.feed-skeleton {
+  margin-bottom: 40px;
+}
+
+.feed-skeleton-title {
+  width: 220px;
+  height: 24px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  background-color: rgb(var(--fg-rgb) / 0.1);
+}
+
+.feed-skeleton-row {
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.feed-skeleton-card {
+  flex-shrink: 0;
+  width: var(--card-width);
+  height: calc(var(--card-width) + 44px);
+  border-radius: 8px;
+  background-color: rgb(var(--fg-rgb) / 0.07);
+  animation: feed-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes feed-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
