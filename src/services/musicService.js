@@ -84,6 +84,25 @@ export const getAllSongs = async (offset = 0, size = 60) => {
   return data;
 };
 
+// Canciones parecidas a una dada (Navidrome las busca con sus agentes, por ejemplo Last.fm).
+// Puede devolver una lista vacía si el servidor no tiene esa información.
+export const getSimilarSongs = async (songId, count = 30) => {
+  const { data } = await navidromeClient.get('/getSimilarSongs2', { params: { id: songId, count } });
+  return unwrap(data).similarSongs2?.song ?? [];
+};
+
+// Todos los datos de una pista. La API nativa devuelve el registro completo (ruta, formato,
+// ReplayGain, etiquetas...); si falla, usamos la API Subsonic, que trae menos campos.
+export const getSongDetails = async (songId) => {
+  try {
+    const { data } = await nativeClient.get(`/api/song/${songId}`);
+    return data;
+  } catch {
+    const { data } = await navidromeClient.get('/getSong', { params: { id: songId } });
+    return unwrap(data).song;
+  }
+};
+
 export const getStarredSongs = async () => {
   const { data } = await navidromeClient.get('/getStarred2');
   return unwrap(data).starred2?.song ?? [];

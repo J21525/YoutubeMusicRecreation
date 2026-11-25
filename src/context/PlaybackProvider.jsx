@@ -5,6 +5,14 @@ import { useSettings } from '../hooks/useSettings.js';
 import { getRandomSongs, scrobbleSong } from '../services/musicService';
 import { getStreamUrl } from '../services/navidromeClient';
 import { mapSongToTrack } from '../utils/mappers.js';
+import { DEFAULT_AUDIO_PREFS, EQ_PRESETS } from '../config/audioOptions.js';
+import { readAudioPrefs, saveAudioPrefs } from '../utils/audioPrefs.js';
+import {
+  getAudioGraph,
+  peekAudioGraph,
+  resumeAudioGraph,
+  setEqualizerGains,
+} from '../utils/audioGraph.js';
 
 // Motor de audio. Vive aquí (y no dentro de la barra del reproductor) para que la barra,
 // la pantalla de reproducción y los paneles compartan el mismo <audio>, tiempo y volumen.
@@ -32,6 +40,13 @@ function PlaybackProvider({ children }) {
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
 
+  // Velocidad y ecualizador (se recuerdan entre sesiones)
+  const [audioPrefs, setAudioPrefs] = useState(readAudioPrefs);
+  // Temporizador de apagado: a una hora concreta, o al terminar la canción actual
+  const [sleepEndsAt, setSleepEndsAt] = useState(null);
+  const [sleepRemainingMs, setSleepRemainingMs] = useState(0);
+  const [sleepAtTrackEnd, setSleepAtTrackEnd] = useState(false);
+
   // El volumen se aplica directamente al elemento <audio>
   useEffect(() => {
     const audio = audioRef.current;
@@ -39,6 +54,42 @@ function PlaybackProvider({ children }) {
     audio.volume = volume;
     audio.muted = isMuted;
   }, [volume, isMuted, track]);
+
+  useEffect(() => {
+    saveAudioPrefs(audioPrefs);
+  }, [audioPrefs]);
+
+  // Velocidad: se fija también como velocidad por defecto, porque el navegador la reinicia
+  // al cambiar de canción (nuevo src).
+  const trackKey = track?.id;
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.defaultPlaybackRate = audioPrefs.playbackRate;
+    audio.playbackRate = audioPrefs.playbackRate;
+    audio.preservesPitch = true;
+  }, [audioPrefs.playbackRate, trackKey]);
+
+  // Ecualizador: si la cadena de audio ya existe, aplica las ganancias (o las anula si está apagado)
+  useEffect(() => {
+    const graph = peekAudioGraph(audioRef.current);
+    if (graph) setEqualizerGains(graph, audioPrefs.eqEnabled ? audioPrefs.eqGains : DEFAULT_AUDIO_PREFS.eqGains);
+  }, [audioPrefs.eqEnabled, audioPrefs.eqGains, trackKey]);
+
+  // Temporizador de apagado por tiempo: pausa al llegar la hora y va actualizando el tiempo restante
+  useEffect(() => {
+    if (!sleepEndsAt) return undefined;
+    const stopTimeout = setTimeout(() => {
+      audioRef.current?.pause();
+      setSleepEndsAt(null);
+      setSleepRemainingMs(0);
+    }, Math.max(0, sleepEndsAt - Date.now()));
+    const tick = setInterval(() => setSleepRemainingMs(Math.max(0, sleepEndsAt - Date.now())), 1000);
+    return () => {
+      clearTimeout(stopTimeout);
+      clearInterval(tick);
+    };
+  }, [sleepEndsAt]);
 
   const seekTo = (seconds) => {
     if (!audioRef.current) return;
@@ -71,7 +122,73 @@ function PlaybackProvider({ children }) {
 
   const toggleMute = () => setIsMuted((muted) => !muted);
 
+  // Crea (si hace falta) la cadena de audio del ecualizador y el visualizador.
+  // Se llama desde un clic del usuario, que es lo que permite activar el contexto de audio.
+  const ensureAudioGraph = () => {
+    const graph = getAudioGraph(audioRef.current);
+    if (!graph) return null;
+    resumeAudioGraph(graph);
+    setEqualizerGains(graph, audioPrefs.eqEnabled ? audioPrefs.eqGains : DEFAULT_AUDIO_PREFS.eqGains);
+    return graph;
+  };
+
+  const getAnalyser = () => ensureAudioGraph()?.analyser ?? null;
+
+  const setPlaybackRate = (rate) => setAudioPrefs((current) => ({ ...current, playbackRate: rate }));
+
+  const setEqEnabled = (enabled) => {
+    if (enabled) ensureAudioGraph();
+    setAudioPrefs((current) => ({ ...current, eqEnabled: enabled }));
+  };
+
+  // Mover una banda a mano enciende el ecualizador y marca el preajuste como "personalizado"
+  const setEqGain = (bandIndex, gain) => {
+    ensureAudioGraph();
+    setAudioPrefs((current) => ({
+      ...current,
+      eqEnabled: true,
+      eqPreset: 'custom',
+      eqGains: current.eqGains.map((value, index) => (index === bandIndex ? gain : value)),
+    }));
+  };
+
+  const applyEqPreset = (presetValue) => {
+    const preset = EQ_PRESETS.find((option) => option.value === presetValue);
+    if (!preset) return;
+    ensureAudioGraph();
+    setAudioPrefs((current) => ({
+      ...current,
+      eqEnabled: preset.value !== 'flat' || current.eqEnabled,
+      eqPreset: preset.value,
+      eqGains: preset.gains,
+    }));
+  };
+
+  const startSleepTimer = (minutes) => {
+    setSleepAtTrackEnd(false);
+    setSleepRemainingMs(minutes * 60_000);
+    setSleepEndsAt(Date.now() + minutes * 60_000);
+  };
+
+  const sleepAtEndOfTrack = () => {
+    setSleepEndsAt(null);
+    setSleepRemainingMs(0);
+    setSleepAtTrackEnd(true);
+  };
+
+  const cancelSleepTimer = () => {
+    setSleepEndsAt(null);
+    setSleepRemainingMs(0);
+    setSleepAtTrackEnd(false);
+  };
+
   const handleEnded = () => {
+    // "Al terminar la canción": no seguimos con la siguiente
+    if (sleepAtTrackEnd) {
+      setSleepAtTrackEnd(false);
+      return;
+    }
+
     const shouldRestart = repeatMode === 'one' || (repeatMode === 'all' && queue.length === 1);
     if (shouldRestart) {
       seekTo(0);
@@ -152,6 +269,21 @@ function PlaybackProvider({ children }) {
     previous,
     changeVolume,
     toggleMute,
+    playbackRate: audioPrefs.playbackRate,
+    setPlaybackRate,
+    eqEnabled: audioPrefs.eqEnabled,
+    eqPreset: audioPrefs.eqPreset,
+    eqGains: audioPrefs.eqGains,
+    setEqEnabled,
+    setEqGain,
+    applyEqPreset,
+    getAnalyser,
+    isSleepTimerActive: sleepEndsAt !== null || sleepAtTrackEnd,
+    sleepAtTrackEnd,
+    sleepRemainingMs,
+    startSleepTimer,
+    sleepAtEndOfTrack,
+    cancelSleepTimer,
   };
 
   return (
@@ -161,7 +293,12 @@ function PlaybackProvider({ children }) {
           ref={audioRef}
           src={getStreamUrl(trackId)}
           autoPlay
-          onPlay={() => setIsPlaying(true)}
+          onPlay={() => {
+            setIsPlaying(true);
+            // Si el ecualizador está activo desde una sesión anterior, se reconstruye la cadena
+            if (audioPrefs.eqEnabled) ensureAudioGraph();
+            else resumeAudioGraph(peekAudioGraph(audioRef.current));
+          }}
           onPause={() => setIsPlaying(false)}
           onEmptied={() => {
             setCurrentTime(0);

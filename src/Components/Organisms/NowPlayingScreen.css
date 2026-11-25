@@ -6,7 +6,8 @@
   --text-muted: rgba(255, 255, 255, 0.7);
   --text-faint: rgba(255, 255, 255, 0.4);
   --fg-rgb: 255 255 255;
-  --accent: #ffffff;
+  /* El acento (línea activa de la letra, visualizador, botones activos) lo elige el usuario */
+  --accent: var(--np-accent, #ffffff);
   --on-accent: #000000;
   --surface: rgba(255, 255, 255, 0.1);
   --surface-2: rgba(255, 255, 255, 0.06);
@@ -20,6 +21,23 @@
   overflow: hidden;
   background-color: #000000;
   color: var(--text);
+}
+
+.now-playing.background-gradient {
+  background: radial-gradient(
+    circle at 20% 15%,
+    color-mix(in srgb, var(--np-accent, #ffffff) 38%, #000000) 0%,
+    #050505 78%
+  );
+}
+
+.now-playing.background-black {
+  background-color: #000000;
+}
+
+.now-playing.background-gradient .now-playing-shade,
+.now-playing.background-black .now-playing-shade {
+  display: none;
 }
 
 .now-playing-backdrop {
@@ -68,7 +86,7 @@
 }
 
 .now-playing-cover {
-  width: min(100%, 52vh);
+  width: min(100%, var(--np-cover-size, 52vh));
   aspect-ratio: 1 / 1;
   border-radius: 6px;
   object-fit: cover;
@@ -126,6 +144,20 @@
   padding-top: 8px;
 }
 
+/* Apartado de ajustes: ocupa el lugar del cuerpo y se desplaza por su cuenta */
+.now-playing-settings {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 64px 56px 64px;
+}
+
+.now-playing-settings .np-panel {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
 .now-playing-views {
   position: absolute;
   right: 20px;
@@ -168,5 +200,14 @@
 
   .now-playing-chips {
     display: none;
+  }
+
+  .now-playing-settings {
+    padding: 56px 16px 56px;
+  }
+
+  .now-playing-views {
+    right: 8px;
+    gap: 0;
   }
 }

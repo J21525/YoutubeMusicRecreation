@@ -5,7 +5,7 @@ import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import '../Molecules/BarraBusqueda.css';
 import '../Molecules/CollectionToolbar.css';
 
-// Filtro de texto + selector de orden + dirección, y un resumen ("Mostrando 50 de 1.234").
+// Filtro de texto + selector de orden + dirección, y un resumen ("1.234 elementos").
 // sortOptions: { clave: { label } }
 function CollectionToolbar({
   searchText,
@@ -15,7 +15,6 @@ function CollectionToolbar({
   sort,
   onSortKeyChange,
   onToggleDirection,
-  visibleCount,
   filteredCount,
   totalCount,
   isLoadingMore = false,
@@ -67,7 +66,7 @@ function CollectionToolbar({
       </div>
 
       <p className="collection-summary" aria-live="polite">
-        Mostrando {visibleCount.toLocaleString('es')} de {filteredCount.toLocaleString('es')}
+        {filteredCount.toLocaleString('es')} {filteredCount === 1 ? 'elemento' : 'elementos'}
         {isFiltered && ` (filtrado de ${totalCount.toLocaleString('es')})`}
         {isLoadingMore && ' · cargando más…'}
       </p>

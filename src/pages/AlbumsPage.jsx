@@ -5,6 +5,7 @@ import { useFullCollection } from '../hooks/useFullCollection.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { getAlbumList } from '../services/musicService.js';
 import { mapAlbumToCard } from '../utils/mappers.js';
+import { toTimestamp } from '../utils/sortValues.js';
 
 const PAGE_SIZE = 500; // lo máximo que permite la API por petición
 const fetchAlbumsPage = (offset, size) => getAlbumList('alphabeticalByName', size, offset);
@@ -15,9 +16,14 @@ const SORT_OPTIONS = {
   year: { label: 'Año', type: 'number', getValue: (album) => album.year },
   songCount: { label: 'Canciones', type: 'number', getValue: (album) => album.songCount },
   duration: { label: 'Duración', type: 'number', getValue: (album) => album.duration },
+  genre: { label: 'Género', type: 'text', getValue: (album) => album.genre },
+  playCount: { label: 'Reproducciones', type: 'number', getValue: (album) => album.playCount ?? 0 },
+  created: { label: 'Fecha de adición', type: 'number', getValue: (album) => toTimestamp(album.created) },
+  played: { label: 'Última reproducción', type: 'number', getValue: (album) => toTimestamp(album.played) },
+  starred: { label: 'Favoritos primero', type: 'number', getValue: (album) => (album.starred ? 1 : 0) },
 };
 const INITIAL_SORT = { key: 'name', direction: 'asc' };
-const getSearchText = (album) => `${album.name} ${album.artist ?? ''}`;
+const getSearchText = (album) => `${album.name} ${album.artist ?? ''} ${album.genre ?? ''}`;
 
 function AlbumsPage() {
   const { playItem } = usePlayer();
@@ -33,7 +39,7 @@ function AlbumsPage() {
         sortOptions={SORT_OPTIONS}
         initialSort={INITIAL_SORT}
         getSearchText={getSearchText}
-        searchPlaceholder="Filtrar por título o artista"
+        searchPlaceholder="Filtrar por título, artista o género"
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}
         error={error}

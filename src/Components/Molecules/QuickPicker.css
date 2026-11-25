@@ -1,0 +1,55 @@
+.quick-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.quick-picker.compact {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+
+.quick-picker-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  background-color: rgb(255 255 255 / 0.08);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.quick-picker.compact .quick-picker-option {
+  padding: 7px 10px;
+  align-items: center;
+  text-align: center;
+}
+
+.quick-picker-option:hover {
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+.quick-picker-option.activo {
+  background-color: rgb(255 255 255 / 0.18);
+  border-color: var(--np-accent, #fff);
+}
+
+.quick-picker-option:focus-visible {
+  outline: 2px solid var(--np-accent, #fff);
+  outline-offset: 2px;
+}
+
+.quick-picker-label {
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 700;
+}
+
+.quick-picker-description {
+  font-size: calc(12px * var(--text-scale));
+  color: rgb(255 255 255 / 0.6);
+}

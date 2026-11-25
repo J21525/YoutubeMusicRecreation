@@ -25,6 +25,8 @@ export const mapSongToTrack = (song) => ({
   suffix: song.suffix ?? null,
   bitRate: song.bitRate ?? null,
   starred: Boolean(song.starred),
+  playCount: song.playCount ?? null,
+  trackNumber: song.trackNumber ?? song.track ?? null,
 });
 
 export const mapSongToCard = (song) => ({

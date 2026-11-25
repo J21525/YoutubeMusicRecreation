@@ -1,12 +1,13 @@
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
-import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
+import Pagination from '../Molecules/Pagination.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
 
+const DEFAULT_PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
+
 // Explorador de una colección grande (álbumes, artistas, géneros, listas):
-// filtro y orden dinámicos en el cliente, y solo se dibuja la primera "página" hasta que el
-// usuario baja. La forma de mostrar los elementos la decide la página con `renderItems`
-// (por ejemplo una cuadrícula de tarjetas), así no se convierte en una tabla.
+// filtro, orden y paginación en el cliente. La forma de mostrar los elementos la decide la
+// página con `renderItems` (por ejemplo una cuadrícula de tarjetas), así no se convierte en una tabla.
 function CollectionBrowser({
   items,
   sortOptions,
@@ -17,9 +18,15 @@ function CollectionBrowser({
   isLoadingMore,
   error,
   emptyMessage = 'No hay elementos para mostrar.',
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   renderItems,
 }) {
-  const view = useCollectionView(items, { sortOptions, getSearchText, initialSort });
+  const view = useCollectionView(items, {
+    sortOptions,
+    getSearchText,
+    initialSort,
+    defaultPageSize: pageSizeOptions[1] ?? pageSizeOptions[0],
+  });
 
   if (isLoading) return <EmptyState message="Cargando..." />;
   if (error && items.length === 0) return <EmptyState message="No se pudo cargar la lista." />;
@@ -35,7 +42,6 @@ function CollectionBrowser({
         sort={view.sort}
         onSortKeyChange={view.setSortKey}
         onToggleDirection={view.toggleDirection}
-        visibleCount={view.visibleCount}
         filteredCount={view.filteredCount}
         totalCount={view.totalCount}
         isLoadingMore={isLoadingMore}
@@ -44,10 +50,18 @@ function CollectionBrowser({
       {view.filteredCount === 0 ? (
         <EmptyState message="Ningún elemento coincide con el filtro." />
       ) : (
-        renderItems(view.visibleItems)
+        renderItems(view.pageItems)
       )}
 
-      <InfiniteSentinel hasMore={view.hasMore} onVisible={view.showMore} />
+      <Pagination
+        page={view.page}
+        pageCount={view.pageCount}
+        pageSize={view.pageSize}
+        totalItems={view.filteredCount}
+        pageSizeOptions={pageSizeOptions}
+        onPageChange={view.goToPage}
+        onPageSizeChange={view.changePageSize}
+      />
     </>
   );
 }

@@ -8,7 +8,12 @@
 //   load  función ASYNC (definida aquí, a nivel de módulo, para que su resultado se guarde en caché)
 //         que devuelve { title, subtitle?, items }. Si items viene vacío, la sección no se muestra.
 //
-// Para agregar una sección nueva basta con añadir un objeto a FEED_SECTIONS.
+// Orden del feed:
+//   - FIXED_FEED_SECTIONS siempre va primero y en este orden.
+//   - DYNAMIC_FEED_SECTIONS se baraja en cada carga, y además sus datos se eligen al azar
+//     (qué álbum se toma como base, qué géneros, qué década...), así "Recargar" siempre cambia algo.
+//
+// Para agregar una sección nueva basta con añadirla a una de las dos listas.
 
 import {
   getAlbumList,
@@ -21,6 +26,9 @@ import {
 import {
   loadGenres,
   loadRecentAlbums,
+  loadShuffledDecades,
+  loadShuffledGenreNames,
+  loadShuffledRecentAlbums,
   loadStarredSongs,
   loadTopSongs,
 } from '../services/libraryData.js';
@@ -73,38 +81,42 @@ const albumsSection = (id, title, fetchAlbums) => ({
   load: async () => ({ title, items: (await fetchAlbums()).map(mapAlbumToCard) }),
 });
 
-// "Dado que escuchaste X": álbumes del mismo género que uno de los escuchados recientemente
+// "Dado que escuchaste X": álbumes del mismo género que uno de los escuchados recientemente.
+// El álbum base se elige al azar (cada sección toma uno distinto del orden barajado).
 const becauseYouListened = (index) => ({
   id: `because-${index}`,
   kind: 'carousel',
   load: async () => {
-    const recent = await loadRecentAlbums();
-    const base = recent[index];
+    const shuffledRecent = await loadShuffledRecentAlbums();
+    const base = shuffledRecent[index];
     if (!base) return EMPTY;
 
     const related = base.genre
-      ? await getAlbumList('byGenre', SECTION_SIZE + 1, 0, { genre: base.genre })
+      ? await getAlbumList('byGenre', SECTION_SIZE * 3, 0, { genre: base.genre })
       : await getAlbumList('random', SECTION_SIZE);
 
     return {
       title: `Dado que escuchaste «${base.name}»`,
       subtitle: base.genre ? `Más de ${base.genre}` : undefined,
-      items: related
-        .filter((album) => album.id !== base.id)
+      items: shuffleArray(related.filter((album) => album.id !== base.id))
         .slice(0, SECTION_SIZE)
         .map(mapAlbumToCard),
     };
   },
 });
 
+// "Lo mejor de {género}": cada sección toma un género distinto del orden barajado
 const genreSpotlight = (index) => ({
   id: `genre-${index}`,
   kind: 'carousel',
   load: async () => {
-    const genre = (await loadTopGenreNames())[index];
+    const genre = (await loadShuffledGenreNames(await loadTopGenreNames()))[index];
     if (!genre) return EMPTY;
-    const albums = await getAlbumList('byGenre', SECTION_SIZE, 0, { genre });
-    return { title: `Lo mejor de ${genre}`, items: albums.map(mapAlbumToCard) };
+    const albums = await getAlbumList('byGenre', SECTION_SIZE * 3, 0, { genre });
+    return {
+      title: `Lo mejor de ${genre}`,
+      items: shuffleArray(albums).slice(0, SECTION_SIZE).map(mapAlbumToCard),
+    };
   },
 });
 
@@ -116,31 +128,20 @@ const discovery = (index) =>
 
 /* ---------- Catálogo ---------- */
 
-export const FEED_SECTIONS = [
+// Siempre primeras, en este orden
+export const FIXED_FEED_SECTIONS = [
   {
-    id: 'quick-picks',
+    id: 'most-listened',
     kind: 'quickPicks',
     load: async () => {
       const top = await loadTopSongs();
-      const songs = top.length >= 8 ? shuffleArray(top).slice(0, 16) : await getRandomSongs(16);
+      const hasHistory = top.length >= 8;
+      const songs = hasHistory ? top.slice(0, 16) : await getRandomSongs(16);
       return {
-        title: 'Selección rápida',
-        subtitle: top.length >= 8 ? 'Empieza con tus canciones más escuchadas' : 'Canciones al azar de tu biblioteca',
-        items: songs.map(mapSongToCard),
-      };
-    },
-  },
-  becauseYouListened(0),
-  {
-    id: 'recommended',
-    kind: 'carousel',
-    load: async () => {
-      const picks = (await loadTopGenreNames()).slice(0, 3);
-      const lists = await Promise.all(picks.map((genre) => getSongsByGenre(genre, 60).catch(() => [])));
-      const songs = uniqueById(shuffleArray(lists.flat())).slice(0, SECTION_SIZE);
-      return {
-        title: 'Recomendados para ti',
-        subtitle: picks.length > 0 ? `Basado en ${picks.join(', ')}` : undefined,
+        title: 'Más escuchado',
+        subtitle: hasHistory
+          ? 'Tus canciones más reproducidas'
+          : 'Aún no hay historial: canciones al azar de tu biblioteca',
         items: songs.map(mapSongToCard),
       };
     },
@@ -170,14 +171,47 @@ export const FEED_SECTIONS = [
     },
   },
   {
+    id: 'recommended',
+    kind: 'carousel',
+    load: async () => {
+      // Tres géneros al azar entre los 6 más escuchados: cada recarga recomienda cosas distintas
+      const picks = shuffleArray((await loadTopGenreNames()).slice(0, 6)).slice(0, 3);
+      const lists = await Promise.all(picks.map((genre) => getSongsByGenre(genre, 60).catch(() => [])));
+      const songs = uniqueById(shuffleArray(lists.flat())).slice(0, SECTION_SIZE);
+      return {
+        title: 'Recomendados para ti',
+        subtitle: picks.length > 0 ? `Basado en ${picks.join(', ')}` : undefined,
+        items: songs.map(mapSongToCard),
+      };
+    },
+  },
+  albumsSection('newest', 'Nuevos lanzamientos', () => getAlbumList('newest', SECTION_SIZE)),
+];
+
+// El resto: se barajan en cada carga
+export const DYNAMIC_FEED_SECTIONS = [
+  {
+    id: 'quick-picks',
+    kind: 'quickPicks',
+    load: async () => ({
+      title: 'Selección rápida',
+      subtitle: 'Canciones al azar de tu biblioteca',
+      items: (await getRandomSongs(16)).map(mapSongToCard),
+    }),
+  },
+  becauseYouListened(0),
+  becauseYouListened(1),
+  becauseYouListened(2),
+  {
     id: 'mixes',
     kind: 'mixes',
     load: async () => {
-      const [genres, top, starred] = await Promise.all([
+      const [rankedGenres, top, starred] = await Promise.all([
         loadTopGenreNames(),
         loadTopSongs(),
         loadStarredSongs().catch(() => []),
       ]);
+      const genres = await loadShuffledGenreNames(rankedGenres);
 
       const items = [
         {
@@ -203,7 +237,7 @@ export const FEED_SECTIONS = [
           loadSongs: () => getSongsByGenre(genre, 100),
         }),
       );
-      rankArtists(top)
+      shuffleArray(rankArtists(top).slice(0, 6))
         .slice(0, 2)
         .forEach((artist) =>
           items.push({
@@ -221,8 +255,6 @@ export const FEED_SECTIONS = [
       };
     },
   },
-  albumsSection('newest', 'Lanzamientos recientes', () => getAlbumList('newest', SECTION_SIZE)),
-  becauseYouListened(1),
   {
     id: 'rediscover',
     kind: 'carousel',
@@ -235,6 +267,8 @@ export const FEED_SECTIONS = [
     },
   },
   genreSpotlight(0),
+  genreSpotlight(1),
+  genreSpotlight(2),
   albumsSection('frequent', 'Más reproducidos', () => getAlbumList('frequent', SECTION_SIZE)),
   {
     id: 'decade',
@@ -247,25 +281,31 @@ export const FEED_SECTIONS = [
         const decade = Math.floor(song.year / 10) * 10;
         counts.set(decade, (counts.get(decade) ?? 0) + 1);
       });
-      const decade = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 1990;
+      const known = counts.size > 0 ? [...counts.keys()] : [1970, 1980, 1990, 2000, 2010];
+      const decade = (await loadShuffledDecades(known))[0];
       const albums = await getAlbumList('byYear', SECTION_SIZE, 0, { fromYear: decade, toYear: decade + 9 });
       return { title: `Música de los ${decade}`, items: albums.map(mapAlbumToCard) };
     },
   },
-  becauseYouListened(2),
   {
     id: 'playlists',
     kind: 'carousel',
     load: async () => ({
       title: 'Tus listas de reproducción',
-      items: (await getPlaylists()).map(mapPlaylistToCard),
+      items: shuffleArray(await getPlaylists()).map(mapPlaylistToCard),
     }),
   },
-  genreSpotlight(1),
+  albumsSection('recent', 'Escuchado recientemente', async () => (await loadRecentAlbums()).slice(0, 12)),
   discovery(0),
-  albumsSection('recent', 'Escuchado recientemente', () => loadRecentAlbums()),
-  genreSpotlight(2),
   discovery(1),
   discovery(2),
   discovery(3),
 ];
+
+export const FEED_SECTION_BY_ID = Object.fromEntries(
+  [...FIXED_FEED_SECTIONS, ...DYNAMIC_FEED_SECTIONS].map((section) => [section.id, section]),
+);
+
+// Orden (barajado) de las secciones dinámicas. Es una consulta más: se guarda en caché y se
+// vuelve a sortear al pulsar Recargar, igual que los datos de cada sección.
+export const loadFeedOrder = async () => shuffleArray(DYNAMIC_FEED_SECTIONS.map((section) => section.id));

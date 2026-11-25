@@ -2,18 +2,23 @@ import { useMemo, useState } from 'react';
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
-// Filtro, orden y "carga bajo demanda" de una lista, todo del lado del cliente.
+// Al cambiar de página volvemos al inicio del contenido
+const scrollMainToTop = () => {
+  document.querySelector('.contenedor-derecho')?.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// Filtro, orden y paginación de una lista, todo del lado del cliente.
 //
 // sortOptions: { clave: { label, type: 'text' | 'number', getValue: (item) => valor } }
-// Solo se muestran los primeros `pageSize` elementos; el resto espera hasta que el usuario
-// llegue al final de la lista (showMore).
+// La lista se divide en páginas de `pageSize` elementos (el usuario puede cambiar ese tamaño).
 export const useCollectionView = (
   items,
-  { sortOptions, getSearchText, initialSort = null, pageSize = 50 },
+  { sortOptions, getSearchText, initialSort = null, defaultPageSize = 24 },
 ) => {
   const [searchText, setSearchTextState] = useState('');
   const [sort, setSortState] = useState(initialSort); // { key, direction } | null
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(defaultPageSize);
 
   const processedItems = useMemo(() => {
     const query = searchText.trim().toLowerCase();
@@ -37,15 +42,20 @@ export const useCollectionView = (
     return result;
   }, [items, searchText, sort, sortOptions, getSearchText]);
 
-  // Al cambiar el filtro o el orden volvemos a la primera "página"
+  // Si la lista se acorta (por ejemplo al filtrar), la página actual no puede pasarse del final
+  const pageCount = Math.max(1, Math.ceil(processedItems.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = (currentPage - 1) * pageSize;
+
+  // Al cambiar el filtro o el orden volvemos a la primera página
   const setSearchText = (value) => {
     setSearchTextState(value);
-    setVisibleCount(pageSize);
+    setPage(1);
   };
 
   const setSort = (nextSort) => {
     setSortState(nextSort);
-    setVisibleCount(pageSize);
+    setPage(1);
   };
 
   const setSortKey = (key) => {
@@ -66,7 +76,15 @@ export const useCollectionView = (
     return setSort(null);
   };
 
-  const showMore = () => setVisibleCount((count) => count + pageSize);
+  const goToPage = (nextPage) => {
+    setPage(Math.min(Math.max(1, nextPage), pageCount));
+    scrollMainToTop();
+  };
+
+  const changePageSize = (nextSize) => {
+    setPageSizeState(nextSize);
+    setPage(1);
+  };
 
   return {
     searchText,
@@ -76,11 +94,14 @@ export const useCollectionView = (
     toggleDirection,
     cycleSort,
     processedItems,
-    visibleItems: processedItems.slice(0, visibleCount),
-    hasMore: visibleCount < processedItems.length,
-    showMore,
+    pageItems: processedItems.slice(pageStart, pageStart + pageSize),
+    page: currentPage,
+    pageCount,
+    pageSize,
+    pageStart,
+    goToPage,
+    changePageSize,
     totalCount: items.length,
     filteredCount: processedItems.length,
-    visibleCount: Math.min(visibleCount, processedItems.length),
   };
 };

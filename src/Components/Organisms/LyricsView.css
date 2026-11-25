@@ -52,14 +52,16 @@ button.lyrics-line:focus-visible {
 
 /* Pantalla de reproducción: letra grande, centrada y con fundido en los extremos */
 .lyrics-view.screen {
-  text-align: center;
+  text-align: var(--np-lyrics-align, center);
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
   mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
 }
 
 .lyrics-view.screen .lyrics-line {
-  text-align: center;
-  font-size: calc(26px * var(--text-scale));
+  /* Tipografía, tamaño y alineación elegidos en los ajustes de la pantalla de reproducción */
+  text-align: var(--np-lyrics-align, center);
+  font-family: var(--np-lyrics-font, inherit);
+  font-size: calc(26px * var(--text-scale) * var(--np-lyrics-scale, 1));
   font-weight: 700;
   color: var(--text);
   opacity: var(--line-opacity, 1);
@@ -67,14 +69,15 @@ button.lyrics-line:focus-visible {
 }
 
 .lyrics-view.screen .lyrics-line.activa {
-  font-size: calc(30px * var(--text-scale));
+  font-size: calc(30px * var(--text-scale) * var(--np-lyrics-scale, 1));
+  color: var(--np-accent, var(--text));
 }
 
 @media (max-width: 1023px) {
   .lyrics-view.screen .lyrics-line {
-    font-size: calc(20px * var(--text-scale));
+    font-size: calc(20px * var(--text-scale) * var(--np-lyrics-scale, 1));
   }
   .lyrics-view.screen .lyrics-line.activa {
-    font-size: calc(22px * var(--text-scale));
+    font-size: calc(22px * var(--text-scale) * var(--np-lyrics-scale, 1));
   }
 }

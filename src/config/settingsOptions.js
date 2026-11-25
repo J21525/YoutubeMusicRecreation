@@ -1,6 +1,8 @@
 // Opciones de la pestaña de configuración. Cada opción trae los valores que se aplican a la página:
 // así agregar una opción nueva es agregar una línea aquí (y, si es un tema, un bloque en themes.css).
 
+import { DEFAULT_NOW_PLAYING } from './nowPlayingOptions.js';
+
 export const DEFAULT_SETTINGS = {
   theme: 'dark',
   textSize: 'md',
@@ -8,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   cardSize: 'md',
   useCache: true,
   autoQueue: false,
+  nowPlaying: DEFAULT_NOW_PLAYING,
 };
 
 // "colors" solo sirve para dibujar la muestra del tema en el diálogo

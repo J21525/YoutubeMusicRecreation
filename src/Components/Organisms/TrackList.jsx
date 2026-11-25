@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import TrackRow from '../Molecules/TrackRow.jsx';
 import EmptyState from '../Molecules/EmptyState.jsx';
 import CollectionToolbar from '../Molecules/CollectionToolbar.jsx';
-import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
+import Pagination from '../Molecules/Pagination.jsx';
 import AtomoIcono from '../Atoms/generalIcon.jsx';
 import { useCollectionView } from '../../hooks/useCollectionView.js';
+import { toTimestamp } from '../../utils/sortValues.js';
 import '../Organisms/TrackList.css';
 
 // Cada elemento es { song, originalIndex }: así el orden original sigue disponible al ordenar
@@ -15,9 +16,30 @@ const SORT_OPTIONS = {
   duration: { label: 'Duración', type: 'number', getValue: (entry) => entry.song.duration },
   plays: { label: 'Reproducciones', type: 'number', getValue: (entry) => entry.song.playCount ?? 0 },
   year: { label: 'Año', type: 'number', getValue: (entry) => entry.song.year ?? 0 },
+  genre: { label: 'Género', type: 'text', getValue: (entry) => entry.song.genre },
+  bitRate: { label: 'Calidad (kbps)', type: 'number', getValue: (entry) => entry.song.bitRate ?? 0 },
+  format: { label: 'Formato', type: 'text', getValue: (entry) => entry.song.suffix },
+  added: {
+    label: 'Fecha de adición',
+    type: 'number',
+    getValue: (entry) => toTimestamp(entry.song.created ?? entry.song.createdAt),
+  },
+  lastPlayed: {
+    label: 'Última reproducción',
+    type: 'number',
+    getValue: (entry) => toTimestamp(entry.song.playDate ?? entry.song.played),
+  },
+  starred: {
+    label: 'Fecha en favoritos',
+    type: 'number',
+    getValue: (entry) => toTimestamp(entry.song.starredAt ?? entry.song.starred),
+  },
 };
 
-const getSearchText = (entry) => `${entry.song.title} ${entry.song.artist} ${entry.song.album}`;
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+const getSearchText = (entry) =>
+  `${entry.song.title} ${entry.song.artist} ${entry.song.album} ${entry.song.genre ?? ''}`;
 
 // Encabezado de columna: al pulsarlo ordena (ascendente → descendente → orden original)
 function SortHeader({ label, sortKey, sort, onSort, className }) {
@@ -35,7 +57,7 @@ function SortHeader({ label, sortKey, sort, onSort, className }) {
   );
 }
 
-// Lista de canciones con filtro, orden por columnas y carga progresiva (50 en 50).
+// Lista de canciones con filtro, orden por columnas y paginación.
 // onPlaySong(index, orderedSongs): la cola se arma con las canciones tal como se ven (filtradas y ordenadas).
 // onRemove(song, originalIndex): índice dentro de la lista original (para listas de reproducción).
 function TrackList({
@@ -44,6 +66,7 @@ function TrackList({
   showAlbum = false,
   showPlays = false,
   showToolbar = songs.length > 10,
+  showPagination = true,
   currentTrackId,
   isFavorite,
   onToggleFavorite,
@@ -52,7 +75,11 @@ function TrackList({
   emptyMessage = 'No hay canciones para mostrar.',
 }) {
   const entries = useMemo(() => songs.map((song, originalIndex) => ({ song, originalIndex })), [songs]);
-  const view = useCollectionView(entries, { sortOptions: SORT_OPTIONS, getSearchText });
+  const view = useCollectionView(entries, {
+    sortOptions: SORT_OPTIONS,
+    getSearchText,
+    defaultPageSize: 50,
+  });
   const orderedSongs = useMemo(
     () => view.processedItems.map((entry) => entry.song),
     [view.processedItems],
@@ -80,12 +107,11 @@ function TrackList({
         <CollectionToolbar
           searchText={view.searchText}
           onSearchChange={view.setSearchText}
-          searchPlaceholder="Filtrar por título, artista o álbum"
+          searchPlaceholder="Filtrar por título, artista, álbum o género"
           sortOptions={SORT_OPTIONS}
           sort={view.sort}
           onSortKeyChange={view.setSortKey}
           onToggleDirection={view.toggleDirection}
-          visibleCount={view.visibleCount}
           filteredCount={view.filteredCount}
           totalCount={view.totalCount}
         />
@@ -109,7 +135,7 @@ function TrackList({
         <EmptyState message="Ninguna canción coincide con el filtro." />
       ) : (
         <ul className="track-list-body">
-          {view.visibleItems.map((entry, index) => (
+          {view.pageItems.map((entry, index) => (
             <TrackRow
               key={`${entry.song.id}-${entry.originalIndex}`}
               song={entry.song}
@@ -119,7 +145,7 @@ function TrackList({
               isFavorite={isFavorite(entry.song)}
               showAlbum={showAlbum}
               showPlays={showPlays}
-              onPlay={() => onPlaySong(index, orderedSongs)}
+              onPlay={() => onPlaySong(view.pageStart + index, orderedSongs)}
               onToggleFavorite={onToggleFavorite}
               onRemove={onRemove ? () => onRemove(entry.song, entry.originalIndex) : undefined}
             />
@@ -127,7 +153,17 @@ function TrackList({
         </ul>
       )}
 
-      <InfiniteSentinel hasMore={view.hasMore} onVisible={view.showMore} />
+      {showPagination && (
+        <Pagination
+          page={view.page}
+          pageCount={view.pageCount}
+          pageSize={view.pageSize}
+          totalItems={view.filteredCount}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageChange={view.goToPage}
+          onPageSizeChange={view.changePageSize}
+        />
+      )}
     </div>
   );
 }

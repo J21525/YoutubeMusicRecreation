@@ -1,3 +1,4 @@
+import { DEFAULT_NOW_PLAYING } from '../config/nowPlayingOptions.js';
 import {
   CARD_SIZE_OPTIONS,
   DEFAULT_SETTINGS,
@@ -10,7 +11,17 @@ const STORAGE_KEY = 'ytm-settings';
 export const readStoredSettings = () => {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return { ...DEFAULT_SETTINGS, ...stored };
+    // La configuración de la pantalla de reproducción es un objeto anidado: se mezcla por niveles
+    // para que una opción nueva aparezca con su valor por defecto en ajustes ya guardados.
+    return {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      nowPlaying: {
+        ...DEFAULT_NOW_PLAYING,
+        ...stored.nowPlaying,
+        elements: { ...DEFAULT_NOW_PLAYING.elements, ...stored.nowPlaying?.elements },
+      },
+    };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

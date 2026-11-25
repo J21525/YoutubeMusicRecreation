@@ -10,11 +10,15 @@ import { useLibrary } from '../hooks/useLibrary.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { createPlaylist, getPlaylists } from '../services/musicService.js';
 import { mapPlaylistToCard } from '../utils/mappers.js';
+import { toTimestamp } from '../utils/sortValues.js';
 
 const SORT_OPTIONS = {
   name: { label: 'Nombre', type: 'text', getValue: (playlist) => playlist.name },
   songCount: { label: 'Canciones', type: 'number', getValue: (playlist) => playlist.songCount },
   duration: { label: 'Duración', type: 'number', getValue: (playlist) => playlist.duration },
+  created: { label: 'Fecha de creación', type: 'number', getValue: (playlist) => toTimestamp(playlist.created) },
+  changed: { label: 'Última modificación', type: 'number', getValue: (playlist) => toTimestamp(playlist.changed) },
+  owner: { label: 'Propietario', type: 'text', getValue: (playlist) => playlist.owner },
 };
 const getSearchText = (playlist) => playlist.name;
 

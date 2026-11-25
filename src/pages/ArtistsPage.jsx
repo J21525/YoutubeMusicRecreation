@@ -6,7 +6,14 @@ import { getArtists } from '../services/musicService.js';
 
 const SORT_OPTIONS = {
   name: { label: 'Nombre', type: 'text', getValue: (artist) => artist.name },
-  albumCount: { label: 'Álbumes', type: 'number', getValue: (artist) => artist.albumCount },
+  albumCount: { label: 'Álbumes', type: 'number', getValue: (artist) => artist.albumCount ?? 0 },
+  songCount: { label: 'Canciones', type: 'number', getValue: (artist) => artist.songCount ?? 0 },
+  initial: {
+    label: 'Inicial del nombre',
+    type: 'text',
+    getValue: (artist) => (artist.name ?? '').trim().charAt(0),
+  },
+  starred: { label: 'Favoritos primero', type: 'number', getValue: (artist) => (artist.starred ? 1 : 0) },
 };
 const INITIAL_SORT = { key: 'name', direction: 'asc' };
 const getSearchText = (artist) => artist.name;

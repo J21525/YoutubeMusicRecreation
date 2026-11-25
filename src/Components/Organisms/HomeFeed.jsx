@@ -3,13 +3,19 @@ import FeedSection from './FeedSection.jsx';
 import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
 import AtomoBoton from '../Atoms/generalbutton.jsx';
 import AtomoTexto from '../Atoms/generalText.jsx';
-import { FEED_SECTIONS } from '../../config/feedSections.js';
+import {
+  FEED_SECTION_BY_ID,
+  FIXED_FEED_SECTIONS,
+  loadFeedOrder,
+} from '../../config/feedSections.js';
+import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/HomeFeed.css';
 
-const INITIAL_SECTIONS = 3;
+// Las 4 secciones fijas se ven de entrada; el resto se genera al ir bajando
+const INITIAL_SECTIONS = FIXED_FEED_SECTIONS.length;
 const SECTIONS_PER_BATCH = 2;
 
 // Feed infinito: empieza con unas pocas secciones y, al acercarse al final de la página,
@@ -20,15 +26,22 @@ function HomeFeed() {
   const { settings } = useSettings();
   const { reload, isReloading } = useReloadData();
 
-  const hasMore = visibleCount < FEED_SECTIONS.length;
+  // Primero las fijas; después las demás en un orden que cambia en cada recarga
+  const { data: dynamicOrder } = useRemoteData(loadFeedOrder, null);
+  const sections = [
+    ...FIXED_FEED_SECTIONS,
+    ...(dynamicOrder ?? []).map((id) => FEED_SECTION_BY_ID[id]).filter(Boolean),
+  ];
+
+  const hasMore = visibleCount < sections.length;
   const showMore = () =>
-    setVisibleCount((count) => Math.min(count + SECTIONS_PER_BATCH, FEED_SECTIONS.length));
+    setVisibleCount((count) => Math.min(count + SECTIONS_PER_BATCH, sections.length));
 
   const handlePlayAll = (cards) => playQueue(cards.map((card) => card.track));
 
   return (
     <div className="home-feed">
-      {FEED_SECTIONS.slice(0, visibleCount).map((section) => (
+      {sections.slice(0, visibleCount).map((section) => (
         <FeedSection
           key={section.id}
           section={section}

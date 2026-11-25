@@ -1,0 +1,42 @@
+.track-details-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.track-details-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  font-size: calc(14px * var(--text-scale));
+}
+
+.track-details-row:last-child {
+  border-bottom: none;
+}
+
+.track-details-row dt {
+  color: var(--text-muted);
+}
+
+.track-details-row dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* Textos largos (rutas, comentarios): etiqueta arriba y valor debajo */
+.track-details-row.long {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.track-details-row.long dd {
+  font-weight: 500;
+  font-size: calc(13px * var(--text-scale));
+}

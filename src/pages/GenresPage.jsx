@@ -8,6 +8,12 @@ const SORT_OPTIONS = {
   value: { label: 'Nombre', type: 'text', getValue: (genre) => genre.value },
   songCount: { label: 'Canciones', type: 'number', getValue: (genre) => genre.songCount },
   albumCount: { label: 'Álbumes', type: 'number', getValue: (genre) => genre.albumCount },
+  songsPerAlbum: {
+    label: 'Canciones por álbum',
+    type: 'number',
+    getValue: (genre) => (genre.albumCount ? genre.songCount / genre.albumCount : 0),
+  },
+  length: { label: 'Longitud del nombre', type: 'number', getValue: (genre) => genre.value?.length ?? 0 },
 };
 const INITIAL_SORT = { key: 'songCount', direction: 'desc' };
 const getSearchText = (genre) => genre.value;

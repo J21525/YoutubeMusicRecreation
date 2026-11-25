@@ -5,6 +5,9 @@
   padding: 8px;
   border-radius: 8px;
   cursor: pointer;
+  /* No se pinta lo que está fuera de pantalla: colas largas siguen siendo fluidas */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
 }
 
 .queue-item:hover {

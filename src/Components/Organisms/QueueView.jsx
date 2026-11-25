@@ -1,18 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import AtomoTexto from '../Atoms/generalText.jsx';
 import AtomoBoton from '../Atoms/generalbutton.jsx';
 import QueueItem from '../Molecules/QueueItem.jsx';
-import InfiniteSentinel from '../Molecules/InfiniteSentinel.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { scrollElementInContainer } from '../../utils/scrollToElement.js';
 import '../Organisms/QueueView.css';
 
-const PAGE_SIZE = 100;
-
-// Cola de reproducción. Solo dibuja de 100 en 100 para que colas enormes no ralenticen la página.
+// Cola de reproducción. Los elementos fuera de pantalla no se pintan (content-visibility),
+// así que colas muy largas siguen siendo fluidas sin carga progresiva.
 function QueueView() {
   const { queue, currentIndex, playAt, removeFromQueue, clearQueue } = usePlayer();
-  const [visibleCount, setVisibleCount] = useState(() => Math.max(PAGE_SIZE, currentIndex + 20));
   const scrollRef = useRef(null);
   const activeItemRef = useRef(null);
 
@@ -30,7 +27,7 @@ function QueueView() {
 
       <div className="queue-view-scroll" ref={scrollRef}>
         <ul className="panel-list">
-          {queue.slice(0, visibleCount).map((track, index) => (
+          {queue.map((track, index) => (
             <QueueItem
               key={`${track.id}-${index}`}
               ref={index === currentIndex ? activeItemRef : null}
@@ -41,10 +38,6 @@ function QueueView() {
             />
           ))}
         </ul>
-        <InfiniteSentinel
-          hasMore={visibleCount < queue.length}
-          onVisible={() => setVisibleCount((count) => count + PAGE_SIZE)}
-        />
       </div>
     </div>
   );

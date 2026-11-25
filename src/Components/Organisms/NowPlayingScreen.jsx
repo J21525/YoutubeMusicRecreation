@@ -4,19 +4,51 @@ import AtomoEnlace from '../Atoms/generalLink.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import LyricsView from './LyricsView.jsx';
 import QueueView from './QueueView.jsx';
+import SuggestedQueueView from './SuggestedQueueView.jsx';
+import PlaybackControlsView from './PlaybackControlsView.jsx';
+import TrackDetailsView from './TrackDetailsView.jsx';
+import AudioVisualizerView from './AudioVisualizerView.jsx';
+import NowPlayingSettings from './NowPlayingSettings.jsx';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
+import { useSettings } from '../../hooks/useSettings.js';
+import { useCoverColor } from '../../hooks/useCoverColor.js';
+import {
+  ACCENT_OPTIONS,
+  COVER_SIZE_OPTIONS,
+  LYRICS_FONT_OPTIONS,
+  LYRICS_SIZE_OPTIONS,
+} from '../../config/nowPlayingOptions.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
 import '../Organisms/NowPlayingScreen.css';
 
-// Pantalla de reproducción: portada grande y datos a la izquierda, letra (o cola) a la derecha.
+// Vistas del lado derecho, en el orden de los iconos de abajo
+const SIDE_VIEWS = [
+  { id: 'queue', icon: 'queue', label: 'Ver la cola' },
+  { id: 'suggested', icon: 'sparkle', label: 'Ver la cola sugerida' },
+  { id: 'lyrics', icon: 'lyrics', label: 'Ver la letra' },
+  { id: 'playback', icon: 'tune', label: 'Controles de reproducción' },
+  { id: 'details', icon: 'info', label: 'Datos completos de la pista' },
+  { id: 'visualizer', icon: 'equalizer', label: 'Visualizador de audio' },
+];
+
+const findOption = (options, value) => options.find((option) => option.value === value) ?? options[0];
+
+// Pantalla de reproducción: portada grande y datos a la izquierda; a la derecha letra, cola,
+// cola sugerida, controles, datos de la pista o visualizador. El engranaje abre sus ajustes.
 // Ocupa toda el área de contenido pero deja visible la barra de reproducción de abajo.
 function NowPlayingScreen() {
   const { currentTrack: track } = usePlayer();
   const { currentTime, seekTo } = usePlayback();
-  const { isNowPlayingOpen, closeNowPlaying, openSettings } = useUi();
-  const [sideView, setSideView] = useState('lyrics'); // 'lyrics' | 'queue'
+  const { isNowPlayingOpen, closeNowPlaying } = useUi();
+  const { settings } = useSettings();
+  const [sideView, setSideView] = useState('lyrics');
+  const [isSettingsView, setIsSettingsView] = useState(false);
+
+  const options = settings.nowPlaying;
+  const accentOption = findOption(ACCENT_OPTIONS, options.accent);
+  const coverColor = useCoverColor(track?.coverUrl, accentOption.value === 'cover');
 
   // Escape cierra la pantalla
   useEffect(() => {
@@ -30,79 +62,127 @@ function NowPlayingScreen() {
 
   if (!isNowPlayingOpen || !track) return null;
 
+  const accentColor = accentOption.color ?? coverColor ?? '#ffffff';
+  const screenStyle = {
+    '--np-accent': accentColor,
+    '--np-lyrics-font': findOption(LYRICS_FONT_OPTIONS, options.lyricsFont).stack,
+    '--np-lyrics-scale': findOption(LYRICS_SIZE_OPTIONS, options.lyricsSize).scale,
+    '--np-lyrics-align': options.lyricsAlign,
+    '--np-cover-size': findOption(COVER_SIZE_OPTIONS, options.coverSize).size,
+  };
+
+  const { elements } = options;
   const chips = [
-    track.year,
-    track.suffix?.toUpperCase(),
-    track.genre,
-    track.bitRate ? `${track.bitRate} kbps` : null,
+    elements.year && track.year,
+    elements.format && track.suffix?.toUpperCase(),
+    elements.genre && track.genre,
+    elements.bitrate && track.bitRate ? `${track.bitRate} kbps` : null,
+    elements.plays && track.playCount != null ? `${track.playCount} reproducciones` : null,
   ].filter(Boolean);
+  const hasInfo = elements.title || elements.artist || elements.album;
+
+  const selectView = (viewId) => {
+    setSideView(viewId);
+    setIsSettingsView(false);
+  };
+
+  const renderSideView = () => {
+    switch (sideView) {
+      case 'queue':
+        return <QueueView />;
+      case 'suggested':
+        return <SuggestedQueueView track={track} />;
+      case 'playback':
+        return <PlaybackControlsView />;
+      case 'details':
+        return <TrackDetailsView track={track} />;
+      case 'visualizer':
+        return <AudioVisualizerView color={accentColor} />;
+      default:
+        return <LyricsView trackId={track.id} currentTime={currentTime} onSeek={seekTo} variant="screen" />;
+    }
+  };
 
   return (
-    <section className="now-playing" aria-label="Reproduciendo ahora">
+    <section
+      className={`now-playing background-${options.background}`}
+      style={screenStyle}
+      aria-label="Reproduciendo ahora"
+    >
       {/* Fondo: la misma portada, muy desenfocada */}
-      <img className="now-playing-backdrop" src={track.coverUrl} alt="" />
+      {options.background === 'cover' && <img className="now-playing-backdrop" src={track.coverUrl} alt="" />}
       <div className="now-playing-shade" />
 
       <div className="now-playing-top">
         <AtomoIconButton icono="chevron-down" etiqueta="Cerrar pantalla de reproducción" onClick={closeNowPlaying} />
-        <AtomoIconButton icono="settings" etiqueta="Configuración" onClick={openSettings} />
+        <AtomoIconButton
+          icono="settings"
+          etiqueta="Ajustes de la pantalla de reproducción"
+          activo={isSettingsView}
+          onClick={() => setIsSettingsView((isOpen) => !isOpen)}
+        />
       </div>
 
-      <div className="now-playing-body">
-        <div className="now-playing-main">
-          <img className="now-playing-cover" src={getSongCoverUrl(track, 800)} alt={`Portada de ${track.album ?? track.title}`} />
+      {isSettingsView ? (
+        <div className="now-playing-settings">
+          <NowPlayingSettings accentColor={accentColor} />
+        </div>
+      ) : (
+        <div className="now-playing-body">
+          <div className="now-playing-main">
+            <img
+              className="now-playing-cover"
+              src={getSongCoverUrl(track, 800)}
+              alt={`Portada de ${track.album ?? track.title}`}
+            />
 
-          <div className="now-playing-info">
-            <h2 className="now-playing-title">{track.title}</h2>
-            {track.artistId ? (
-              <AtomoTexto>
-                <AtomoEnlace texto={track.artist} to={`/artist/${track.artistId}`} onClick={closeNowPlaying} />
-              </AtomoTexto>
-            ) : (
-              <AtomoTexto texto={track.artist} />
+            {hasInfo && (
+              <div className="now-playing-info">
+                {elements.title && <h2 className="now-playing-title">{track.title}</h2>}
+                {elements.artist &&
+                  (track.artistId ? (
+                    <AtomoTexto>
+                      <AtomoEnlace texto={track.artist} to={`/artist/${track.artistId}`} onClick={closeNowPlaying} />
+                    </AtomoTexto>
+                  ) : (
+                    <AtomoTexto texto={track.artist} />
+                  ))}
+                {elements.album &&
+                  (track.albumId ? (
+                    <AtomoTexto>
+                      <AtomoEnlace texto={track.album} to={`/album/${track.albumId}`} onClick={closeNowPlaying} />
+                    </AtomoTexto>
+                  ) : (
+                    <AtomoTexto texto={track.album} />
+                  ))}
+              </div>
             )}
-            {track.albumId ? (
-              <AtomoTexto>
-                <AtomoEnlace texto={track.album} to={`/album/${track.albumId}`} onClick={closeNowPlaying} />
-              </AtomoTexto>
-            ) : (
-              <AtomoTexto texto={track.album} />
+
+            {chips.length > 0 && (
+              <ul className="now-playing-chips">
+                {chips.map((chip) => (
+                  <li key={chip} className="now-playing-chip">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 
-          {chips.length > 0 && (
-            <ul className="now-playing-chips">
-              {chips.map((chip) => (
-                <li key={chip} className="now-playing-chip">
-                  {chip}
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="now-playing-side">{renderSideView()}</div>
         </div>
-
-        <div className="now-playing-side">
-          {sideView === 'lyrics' ? (
-            <LyricsView trackId={track.id} currentTime={currentTime} onSeek={seekTo} variant="screen" />
-          ) : (
-            <QueueView />
-          )}
-        </div>
-      </div>
+      )}
 
       <div className="now-playing-views">
-        <AtomoIconButton
-          icono="queue"
-          etiqueta="Ver la cola"
-          activo={sideView === 'queue'}
-          onClick={() => setSideView('queue')}
-        />
-        <AtomoIconButton
-          icono="lyrics"
-          etiqueta="Ver la letra"
-          activo={sideView === 'lyrics'}
-          onClick={() => setSideView('lyrics')}
-        />
+        {SIDE_VIEWS.map((view) => (
+          <AtomoIconButton
+            key={view.id}
+            icono={view.icon}
+            etiqueta={view.label}
+            activo={!isSettingsView && sideView === view.id}
+            onClick={() => selectView(view.id)}
+          />
+        ))}
       </div>
     </section>
   );

@@ -17,7 +17,9 @@ function QueueItem({ track, isActive, onSelect, onRemove, ref }) {
         <AtomoTexto texto={track.artist} />
       </div>
       <span className="queue-item-duration">{formatTime(track.duration)}</span>
-      <AtomoIconButton icono="close" etiqueta="Quitar de la cola" tamano={18} onClick={onRemove} />
+      {onRemove && (
+        <AtomoIconButton icono="close" etiqueta="Quitar de la cola" tamano={18} onClick={onRemove} />
+      )}
     </li>
   );
 }
