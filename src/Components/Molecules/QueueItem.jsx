@@ -1,4 +1,5 @@
 import AtomoTexto from '../Atoms/generalText.jsx';
+import AtomoLazyImage from '../Atoms/generalLazyImage.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/QueueItem.css';
@@ -11,7 +12,7 @@ function QueueItem({ track, isActive, onSelect, onRemove, ref }) {
 
   return (
     <li ref={ref} className={`queue-item${isActive ? ' activo' : ''}`} onClick={handleClick}>
-      <img className="queue-item-cover" src={track.coverUrl} alt="" loading="lazy" />
+      <AtomoLazyImage className="queue-item-cover" src={track.coverUrl} />
       <div className="queue-item-info">
         <AtomoTexto texto={track.title} tipo="cancion" />
         <AtomoTexto texto={track.artist} />

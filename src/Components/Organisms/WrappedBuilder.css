@@ -1,0 +1,25 @@
+.wrapped-builder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.wrapped-builder .titulo-seccion,
+.wrapped-builder .texto-secundario {
+  margin: 0;
+  white-space: normal;
+}
+
+.wrapped-builder-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wrapped-builder-error {
+  margin: 0;
+  font-size: calc(13px * var(--text-scale));
+  color: #ff8a8a;
+}

@@ -17,6 +17,8 @@ function AtomoSlider({
   valueText,
   orientation = 'horizontal',
   disabled = false,
+  buffered = [], // tramos ya cargados: [{ start, end }] en las mismas unidades que min/max
+  isBuffering = false,
 }) {
   const trackRef = useRef(null);
   const lastValueRef = useRef(value);
@@ -93,7 +95,20 @@ function AtomoSlider({
       onPointerUp={handlePointerUp}
       onKeyDown={handleKeyDown}
     >
-      <div className="slider-track" ref={trackRef}>
+      <div className={`slider-track${isBuffering ? ' is-buffering' : ''}`} ref={trackRef}>
+        {!isVertical &&
+          range > 0 &&
+          buffered.map((part) => {
+            const start = clamp(((part.start - min) / range) * 100, 0, 100);
+            const end = clamp(((part.end - min) / range) * 100, 0, 100);
+            return (
+              <div
+                key={`${part.start}-${part.end}`}
+                className="slider-buffered"
+                style={{ left: `${start}%`, width: `${Math.max(0, end - start)}%` }}
+              />
+            );
+          })}
         <div
           className="slider-fill"
           style={isVertical ? { height: `${percent}%` } : { width: `${percent}%` }}

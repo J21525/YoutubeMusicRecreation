@@ -1,4 +1,5 @@
 import AtomoTexto from '../Atoms/generalText.jsx';
+import AtomoLazyImage from '../Atoms/generalLazyImage.jsx';
 import AtomoEnlace from '../Atoms/generalLink.jsx';
 import AtomoIcono from '../Atoms/generalIcon.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
@@ -31,7 +32,7 @@ function TrackRow({
     <li className={`track-row${isActive ? ' activo' : ''}`} onClick={handleRowClick}>
       <div className="track-row-lead">
         {lead === 'cover' ? (
-          <img className="track-row-cover" src={getSongCoverUrl(song, 100)} alt="" loading="lazy" />
+          <AtomoLazyImage className="track-row-cover" src={getSongCoverUrl(song, 100)} />
         ) : isActive ? (
           <AtomoIcono nombre="play" tamano={16} />
         ) : (

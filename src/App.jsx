@@ -17,6 +17,7 @@ import GenresPage from './pages/GenresPage.jsx';
 import PlaylistPage from './pages/PlaylistPage.jsx';
 import PlaylistsPage from './pages/PlaylistsPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
+import StatsPage from './pages/StatsPage.jsx';
 import TracksPage from './pages/TracksPage.jsx';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import './layout.css';
@@ -63,6 +64,7 @@ function App() {
             <Route path="/playlists" element={<PlaylistsPage />} />
             <Route path="/playlist/:playlistId" element={<PlaylistPage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/stats" element={<StatsPage />} />
           </Routes>
         </main>
       </div>

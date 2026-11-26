@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import BarraBusqueda from '../Molecules/BarraBusqueda.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
+import ProfileMenu from '../Molecules/ProfileMenu.jsx';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
@@ -54,6 +55,7 @@ function Navbar({ isSidebarOpen, onToggleSidebar }) {
           />
         )}
         <AtomoIconButton icono="settings" etiqueta="Configuración" onClick={openSettings} />
+        <ProfileMenu />
       </div>
     </header>
   );

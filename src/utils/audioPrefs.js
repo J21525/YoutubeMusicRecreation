@@ -1,23 +1,15 @@
 import { DEFAULT_AUDIO_PREFS } from '../config/audioOptions.js';
+import { AUDIO_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 
-const STORAGE_KEY = 'ytm-audio';
-
+// Velocidad y ecualizador se guardan por cuenta, igual que el resto de la configuración
 export const readAudioPrefs = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    const gains = Array.isArray(stored.eqGains) && stored.eqGains.length === DEFAULT_AUDIO_PREFS.eqGains.length
+  const stored = readAccountJson(AUDIO_KEY);
+  if (!stored || typeof stored !== 'object') return { ...DEFAULT_AUDIO_PREFS };
+  const gains =
+    Array.isArray(stored.eqGains) && stored.eqGains.length === DEFAULT_AUDIO_PREFS.eqGains.length
       ? stored.eqGains
       : DEFAULT_AUDIO_PREFS.eqGains;
-    return { ...DEFAULT_AUDIO_PREFS, ...stored, eqGains: gains };
-  } catch {
-    return { ...DEFAULT_AUDIO_PREFS };
-  }
+  return { ...DEFAULT_AUDIO_PREFS, ...stored, eqGains: gains };
 };
 
-export const saveAudioPrefs = (prefs) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-  } catch {
-    // Sin almacenamiento: las preferencias duran solo la sesión
-  }
-};
+export const saveAudioPrefs = (prefs) => writeAccountJson(AUDIO_KEY, prefs);

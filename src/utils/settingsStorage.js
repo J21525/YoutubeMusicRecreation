@@ -1,4 +1,5 @@
 import { DEFAULT_NOW_PLAYING } from '../config/nowPlayingOptions.js';
+import { SETTINGS_KEY, readAccountJson, writeAccountJson } from './accountStorage.js';
 import {
   CARD_SIZE_OPTIONS,
   DEFAULT_SETTINGS,
@@ -6,34 +7,25 @@ import {
   TEXT_SIZE_OPTIONS,
 } from '../config/settingsOptions.js';
 
-const STORAGE_KEY = 'ytm-settings';
-
+// La configuración se guarda POR CUENTA (ver accountStorage.js): cada usuario de Navidrome
+// tiene la suya en este dispositivo. Sin cuenta activa se usan los valores por defecto.
 export const readStoredSettings = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    // La configuración de la pantalla de reproducción es un objeto anidado: se mezcla por niveles
-    // para que una opción nueva aparezca con su valor por defecto en ajustes ya guardados.
-    return {
-      ...DEFAULT_SETTINGS,
-      ...stored,
-      nowPlaying: {
-        ...DEFAULT_NOW_PLAYING,
-        ...stored.nowPlaying,
-        elements: { ...DEFAULT_NOW_PLAYING.elements, ...stored.nowPlaying?.elements },
-      },
-    };
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
+  const stored = readAccountJson(SETTINGS_KEY);
+  if (!stored || typeof stored !== 'object') return { ...DEFAULT_SETTINGS };
+  // La configuración de la pantalla de reproducción es un objeto anidado: se mezcla por niveles
+  // para que una opción nueva aparezca con su valor por defecto en ajustes ya guardados.
+  return {
+    ...DEFAULT_SETTINGS,
+    ...stored,
+    nowPlaying: {
+      ...DEFAULT_NOW_PLAYING,
+      ...stored.nowPlaying,
+      elements: { ...DEFAULT_NOW_PLAYING.elements, ...stored.nowPlaying?.elements },
+    },
+  };
 };
 
-export const saveSettings = (settings) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Sin almacenamiento disponible (modo privado, etc.): la configuración dura solo la sesión
-  }
-};
+export const saveSettings = (settings) => writeAccountJson(SETTINGS_KEY, settings);
 
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[1] ?? options[0];
 

@@ -14,6 +14,7 @@ import {
 } from '../../config/settingsOptions.js';
 import { useSettings } from '../../hooks/useSettings.js';
 import { useUi } from '../../hooks/useUi.js';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useReloadData } from '../../hooks/useReloadData.js';
 import '../Organisms/SettingsDialog.css';
 
@@ -23,6 +24,7 @@ function SettingsDialog() {
   const { isSettingsOpen, closeSettings } = useUi();
   const { settings, updateSetting, resetSettings } = useSettings();
   const { clearStoredData } = useReloadData();
+  const { activeProfile, isGuest, signOut } = useAuth();
 
   useEffect(() => {
     if (!isSettingsOpen) return undefined;
@@ -52,6 +54,21 @@ function SettingsDialog() {
         </div>
 
         <div className="dialog-body">
+          <section className="dialog-section">
+            <AtomoTexto texto="Cuenta" tipo="cancion" />
+
+            <SettingRow
+              title={activeProfile?.displayName ?? 'Cuenta'}
+              description={
+                isGuest
+                  ? 'Sesión de invitado. La configuración se guarda para la cuenta de invitado en este dispositivo.'
+                  : `Sesión de @${activeProfile?.username}. Esta configuración pertenece solo a tu cuenta en este dispositivo.`
+              }
+            >
+              <AtomoBoton texto="Cerrar sesión" tipo="secundario" icono="logout" onClick={signOut} />
+            </SettingRow>
+          </section>
+
           <section className="dialog-section">
             <AtomoTexto texto="Apariencia" tipo="cancion" />
 

@@ -5,7 +5,7 @@ import '../Molecules/ProgressBar.css';
 
 // Tiempo actual, barra y duración. Mientras se arrastra solo se mueve la barra;
 // la canción salta al soltar.
-function ProgressBar({ currentTime, duration, onSeek }) {
+function ProgressBar({ currentTime, duration, onSeek, buffered = [], isBuffering = false }) {
   const [dragValue, setDragValue] = useState(null);
   const shownTime = dragValue ?? currentTime;
 
@@ -25,6 +25,8 @@ function ProgressBar({ currentTime, duration, onSeek }) {
           setDragValue(null);
         }}
         disabled={!duration}
+        buffered={buffered}
+        isBuffering={isBuffering}
       />
       <span className="progress-time">{formatTime(duration)}</span>
     </div>

@@ -1,0 +1,23 @@
+.profile-selector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  animation: login-fade-in 0.25s ease;
+}
+
+.profile-selector-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(26px, 5vw, 44px);
+  font-weight: 500;
+}
+
+.profile-selector-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 28px);
+  margin: 0;
+  padding: 0;
+}

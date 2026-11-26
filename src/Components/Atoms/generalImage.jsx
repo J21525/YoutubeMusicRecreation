@@ -1,4 +1,5 @@
 import AtomoIcono from './generalIcon.jsx';
+import AtomoLazyImage from './generalLazyImage.jsx';
 import '../Atoms/generalImage.css'
 
 // tipos: album | cancion | video | mini | icono | grande | artista | artista-grande
@@ -23,7 +24,7 @@ function AtomoImagen({ imagen, textoAlt, tipo = 'album', onClick }) {
       tabIndex={isClickable ? 0 : undefined}
       aria-label={isClickable ? `Reproducir ${textoAlt}` : undefined}
     >
-      <img src={imagen} alt={textoAlt} className="imagen" loading="lazy" />
+      <AtomoLazyImage src={imagen} alt={textoAlt} className="imagen" />
       {showPlay && (
         <span className="play">
           <AtomoIcono nombre="play" tamano={24} />

@@ -1,0 +1,43 @@
+.stats-view {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stats-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 14px;
+  background-color: var(--surface-2);
+}
+
+.stats-panel .titulo-cancion {
+  margin: 0;
+}
+
+.stats-note {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  color: var(--text-faint);
+}
+
+.stats-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

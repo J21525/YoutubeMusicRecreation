@@ -169,7 +169,7 @@ function NowPlayingScreen() {
             )}
           </div>
 
-          <div className="now-playing-side">{renderSideView()}</div>
+          <div className={`now-playing-side view-${sideView}`}>{renderSideView()}</div>
         </div>
       )}
 

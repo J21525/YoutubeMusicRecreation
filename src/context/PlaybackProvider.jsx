@@ -5,6 +5,7 @@ import { useSettings } from '../hooks/useSettings.js';
 import { getRandomSongs, scrobbleSong } from '../services/musicService';
 import { getStreamUrl } from '../services/navidromeClient';
 import { mapSongToTrack } from '../utils/mappers.js';
+import { recordPlay } from '../utils/listeningHistory.js';
 import { DEFAULT_AUDIO_PREFS, EQ_PRESETS } from '../config/audioOptions.js';
 import { readAudioPrefs, saveAudioPrefs } from '../utils/audioPrefs.js';
 import {
@@ -19,6 +20,19 @@ import {
 // Con transcodificación el navegador puede reportar Infinity (o NaN) como duración.
 // Solo aceptamos valores finitos; si no, se usa la duración conocida de la pista.
 const toFiniteDuration = (value) => (Number.isFinite(value) && value > 0 ? value : 0);
+
+// Tramos de la canción que el navegador ya descargó, en segundos: [{ start, end }, ...]
+const readBufferedRanges = (audio) => {
+  const ranges = [];
+  for (let index = 0; index < audio.buffered.length; index += 1) {
+    ranges.push({ start: audio.buffered.start(index), end: audio.buffered.end(index) });
+  }
+  return ranges;
+};
+
+const areRangesEqual = (first, second) =>
+  first.length === second.length &&
+  first.every((range, index) => Math.abs(range.end - second[index].end) < 0.25 && Math.abs(range.start - second[index].start) < 0.25);
 
 function PlaybackProvider({ children }) {
   const {
@@ -39,6 +53,9 @@ function PlaybackProvider({ children }) {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
+  // Carga por partes: qué tramos ya están descargados y si se está esperando datos
+  const [bufferedRanges, setBufferedRanges] = useState([]);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   // Velocidad y ecualizador (se recuerdan entre sesiones)
   const [audioPrefs, setAudioPrefs] = useState(readAudioPrefs);
@@ -213,6 +230,12 @@ function PlaybackProvider({ children }) {
   const trackId = track?.id;
   const trackDuration = track?.duration ?? 0;
 
+  // Solo se actualiza el estado si el rango cambió de verdad: evita repintar la app sin necesidad
+  const syncBuffered = (audio) => {
+    const next = readBufferedRanges(audio);
+    setBufferedRanges((current) => (areRangesEqual(current, next) ? current : next));
+  };
+
   const handleTimeUpdate = (event) => {
     const audio = event.currentTarget;
     setCurrentTime(audio.currentTime);
@@ -224,6 +247,7 @@ function PlaybackProvider({ children }) {
     if (!alreadyCounted && threshold > 0 && audio.currentTime >= threshold) {
       scrobbledTrackIdRef.current = trackId;
       scrobbleSong(trackId);
+      recordPlay(track); // el historial local alimenta el Wrapped por fechas
     }
   };
 
@@ -261,6 +285,8 @@ function PlaybackProvider({ children }) {
     isPlaying,
     currentTime,
     duration: duration || trackDuration,
+    bufferedRanges,
+    isBuffering,
     volume,
     isMuted,
     seekTo,
@@ -293,6 +319,9 @@ function PlaybackProvider({ children }) {
           ref={audioRef}
           src={getStreamUrl(trackId)}
           autoPlay
+          // "auto": el navegador pide el archivo por rangos (Range) y sigue descargando por delante
+          // de la reproducción, sin esperar a tenerlo completo.
+          preload="auto"
           onPlay={() => {
             setIsPlaying(true);
             // Si el ecualizador está activo desde una sesión anterior, se reconstruye la cadena
@@ -303,9 +332,26 @@ function PlaybackProvider({ children }) {
           onEmptied={() => {
             setCurrentTime(0);
             setDuration(0);
+            setBufferedRanges([]);
+            setIsBuffering(false);
           }}
+          onProgress={(event) => syncBuffered(event.currentTarget)}
+          onLoadStart={() => setIsBuffering(true)}
+          onWaiting={() => setIsBuffering(true)}
+          onStalled={(event) => {
+            if (!event.currentTarget.paused) setIsBuffering(true);
+          }}
+          onCanPlay={(event) => {
+            setIsBuffering(false);
+            syncBuffered(event.currentTarget);
+          }}
+          onPlaying={() => setIsBuffering(false)}
+          onSeeked={(event) => syncBuffered(event.currentTarget)}
           onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={(event) => setDuration(toFiniteDuration(event.currentTarget.duration))}
+          onLoadedMetadata={(event) => {
+            setDuration(toFiniteDuration(event.currentTarget.duration));
+            syncBuffered(event.currentTarget);
+          }}
           onDurationChange={(event) => setDuration(toFiniteDuration(event.currentTarget.duration))}
           onEnded={handleEnded}
           onError={(event) => {

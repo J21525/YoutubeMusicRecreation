@@ -1,0 +1,16 @@
+.lazy-image-placeholder {
+  display: block;
+  background-color: rgb(var(--fg-rgb) / 0.08);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(var(--fg-rgb) / 0.12) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.lazy-image {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lazy-image.is-loaded {
+  opacity: 1;
+}

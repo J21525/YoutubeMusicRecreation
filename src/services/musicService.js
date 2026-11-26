@@ -63,8 +63,9 @@ export const getArtistPage = async (artistId) => {
 
 /* ---------- Canciones ---------- */
 
-export const getRandomSongs = async (size = 12) => {
-  const { data } = await navidromeClient.get('/getRandomSongs', { params: { size } });
+// extraParams admite { genre, fromYear, toYear }: Navidrome filtra las canciones al azar por ellos
+export const getRandomSongs = async (size = 12, extraParams = {}) => {
+  const { data } = await navidromeClient.get('/getRandomSongs', { params: { size, ...extraParams } });
   return unwrap(data).randomSongs?.song ?? [];
 };
 

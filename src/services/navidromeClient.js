@@ -1,36 +1,58 @@
 import axios from 'axios';
-import md5 from 'md5';
+import { getSession, invalidateSession } from './authStore.js';
 
 const API_PATH = '/navidrome/rest';
+const API_VERSION = '1.16.1';
+const CLIENT_NAME = 'my-music-web';
 
-// Se genera una sola vez: así las URLs de las imágenes no cambian en cada render
-const buildAuthParams = () => {
-  const salt = Math.random().toString(36).slice(2, 10);
-  return {
-    u: import.meta.env.VITE_NAVIDROME_USER,
-    t: md5(import.meta.env.VITE_NAVIDROME_PASSWORD + salt),
-    s: salt,
-    v: '1.16.1',
-    c: 'my-music-web',
-    f: 'json',
-  };
-};
+// Códigos de error de Subsonic que significan "credenciales inválidas"
+const SUBSONIC_AUTH_ERRORS = [40, 41, 44];
 
-const authParams = buildAuthParams();
-
-export const navidromeClient = axios.create({
-  baseURL: API_PATH,
-  params: authParams, // se agrega a TODAS las peticiones
+// Parámetros de autenticación por token (u + t + s). La contraseña nunca viaja ni se guarda:
+// "t" y "s" los entregó Navidrome al iniciar sesión.
+const buildAuthParams = (session) => ({
+  u: session.username,
+  t: session.subsonicToken,
+  s: session.subsonicSalt,
+  v: API_VERSION,
+  c: CLIENT_NAME,
+  f: 'json',
 });
 
-// Las portadas se cargan con <img src="...">, así que necesitamos la URL completa
-export const getCoverArtUrl = (coverArtId, size = 300) => {
-  if (!coverArtId) return '';
-  const query = new URLSearchParams({ ...authParams, id: coverArtId, size });
-  return `${API_PATH}/getCoverArt?${query}`;
+export const navidromeClient = axios.create({ baseURL: API_PATH, timeout: 20000 });
+
+// Los parámetros se agregan a TODAS las peticiones, leyendo la sesión del momento
+navidromeClient.interceptors.request.use((config) => {
+  const session = getSession();
+  if (!session) return Promise.reject(new axios.CanceledError('No active session'));
+  config.params = { ...buildAuthParams(session), ...config.params };
+  return config;
+});
+
+// Subsonic responde 200 incluso con errores: revisamos el envoltorio para detectar sesiones inválidas
+navidromeClient.interceptors.response.use(
+  (response) => {
+    const errorCode = response.data?.['subsonic-response']?.error?.code;
+    if (SUBSONIC_AUTH_ERRORS.includes(errorCode)) invalidateSession();
+    return response;
+  },
+  (error) => {
+    if (error.response?.status === 401) invalidateSession();
+    throw error;
+  },
+);
+
+// Las portadas y el audio se cargan con <img>/<audio>, así que necesitamos la URL completa
+const buildUrl = (endpoint, extraParams) => {
+  const session = getSession();
+  if (!session) return '';
+  const query = new URLSearchParams({ ...buildAuthParams(session), ...extraParams });
+  return `${API_PATH}/${endpoint}?${query}`;
 };
 
-export const getStreamUrl = (songId) => {
-  const query = new URLSearchParams({ ...authParams, id: songId, format: 'raw' });
-  return `${API_PATH}/stream?${query}`;
-};
+export const getCoverArtUrl = (coverArtId, size = 300) =>
+  coverArtId ? buildUrl('getCoverArt', { id: coverArtId, size }) : '';
+
+// "raw" entrega el archivo original: el servidor admite peticiones por rangos (Range),
+// así que el navegador descarga por partes y permite saltar a cualquier punto.
+export const getStreamUrl = (songId) => buildUrl('stream', { id: songId, format: 'raw' });

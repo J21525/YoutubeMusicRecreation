@@ -1,0 +1,61 @@
+.avatar-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.avatar-picker-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.avatar-picker-group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.avatar-picker-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-picker-option {
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.avatar-picker-option:hover {
+  transform: scale(1.06);
+}
+
+.avatar-picker-option.is-selected,
+.avatar-picker-option:focus-visible {
+  border-color: var(--text);
+  outline: none;
+}
+
+.avatar-picker-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-picker-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  color: #ff8a8a;
+}

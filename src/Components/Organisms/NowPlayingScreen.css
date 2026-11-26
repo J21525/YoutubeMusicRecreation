@@ -18,6 +18,8 @@
   position: absolute;
   inset: 0;
   z-index: 50;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background-color: #000000;
   color: var(--text);
@@ -42,6 +44,8 @@
 
 .now-playing-backdrop {
   position: absolute;
+  z-index: 0;
+  pointer-events: none;
   inset: -80px;
   width: calc(100% + 160px);
   height: calc(100% + 160px);
@@ -51,43 +55,63 @@
 
 .now-playing-shade {
   position: absolute;
+  z-index: 0;
+  pointer-events: none;
   inset: 0;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.55));
 }
 
+/* ---------- Distribución ----------
+   El contenedor es una columna: barra superior · cuerpo (la única zona con scroll en pantallas
+   pequeñas) · barra de vistas. Así nada queda tapado ni fuera de alcance en ningún dispositivo. */
 .now-playing-top {
-  position: absolute;
-  top: 12px;
-  left: 12px;
+  position: relative;
   z-index: 2;
   display: flex;
+  flex-shrink: 0;
   gap: 4px;
+  padding: 10px 12px 0;
 }
 
+.now-playing-views {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 20px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Pantallas grandes: dos columnas, cada una con su propio scroll ---------- */
 .now-playing-body {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
   gap: 48px;
-  padding: 64px 56px 64px;
+  padding: 8px 56px 8px;
 }
 
 .now-playing-main {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 18px;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   text-align: center;
 }
 
 .now-playing-cover {
-  width: min(100%, var(--np-cover-size, 52vh));
+  width: min(100%, var(--np-cover-size, 52vh), 52dvh);
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 6px;
   object-fit: cover;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
@@ -106,6 +130,7 @@
   font-size: calc(32px * var(--text-scale));
   font-weight: 800;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .now-playing-info .texto-secundario {
@@ -135,54 +160,58 @@
 }
 
 .now-playing-side {
-  height: 100%;
   min-height: 0;
   min-width: 0;
+  overflow-y: auto;
+}
+
+.now-playing-side > .np-panel,
+.now-playing-side > .queue-view {
+  height: 100%;
 }
 
 .now-playing-side .queue-view {
   padding-top: 8px;
 }
 
-/* Apartado de ajustes: ocupa el lugar del cuerpo y se desplaza por su cuenta */
+/* Ajustes: ocupan el lugar del cuerpo y se desplazan por su cuenta */
 .now-playing-settings {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  height: 100%;
-  padding: 64px 56px 64px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 56px;
 }
 
 .now-playing-settings .np-panel {
   max-width: 760px;
+  height: auto;
   margin: 0 auto;
+  overflow: visible;
 }
 
-.now-playing-views {
-  position: absolute;
-  right: 20px;
-  bottom: 14px;
-  z-index: 2;
-  display: flex;
-  gap: 4px;
-}
-
-/* Pantallas medianas y pequeñas: la portada arriba y la letra debajo */
+/* ---------- Tablet y móvil en vertical: UNA columna y todo el cuerpo se desplaza ---------- */
 @media (max-width: 1023px) {
   .now-playing-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 16px;
-    padding: 56px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 8px 20px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .now-playing-main {
     flex-direction: row;
-    align-items: center;
-    text-align: left;
-    gap: 16px;
+    flex-shrink: 0;
     flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow: visible;
+    text-align: left;
   }
 
   .now-playing-cover {
@@ -202,12 +231,99 @@
     display: none;
   }
 
+  /* El lado derecho pasa debajo con una altura propia, para que SIEMPRE se vea completo al bajar */
+  .now-playing-side {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  /* Letra y cola se desplazan dentro de su caja (la letra sigue la canción por su cuenta) */
+  .now-playing-side.view-lyrics,
+  .now-playing-side.view-queue,
+  .now-playing-side.view-suggested {
+    height: clamp(300px, 62dvh, 640px);
+  }
+
+  /* El resto muestra todo su contenido y es el cuerpo el que se desplaza */
+  .now-playing-side.view-playback > .np-panel,
+  .now-playing-side.view-details > .np-panel,
+  .now-playing-side.view-visualizer > .np-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .now-playing-side .visualizer-stage {
+    flex: none;
+    height: clamp(220px, 45dvh, 420px);
+  }
+
   .now-playing-settings {
-    padding: 56px 16px 56px;
+    padding: 8px 16px;
   }
 
   .now-playing-views {
-    right: 8px;
+    justify-content: center;
     gap: 0;
+    padding-inline: 8px;
+  }
+}
+
+/* ---------- Móvil en horizontal (poco alto): dos columnas compactas, cada una con scroll ---------- */
+@media (max-width: 1023px) and (orientation: landscape) and (min-width: 560px) {
+  .now-playing-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px;
+    overflow: hidden;
+    padding: 4px 16px 4px;
+  }
+
+  .now-playing-main {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    overflow-y: auto;
+    text-align: center;
+  }
+
+  .now-playing-cover {
+    width: min(100%, 44dvh);
+  }
+
+  .now-playing-side {
+    overflow-y: auto;
+  }
+
+  .now-playing-side.view-lyrics,
+  .now-playing-side.view-queue,
+  .now-playing-side.view-suggested {
+    height: auto;
+  }
+
+  .now-playing-side.view-playback > .np-panel,
+  .now-playing-side.view-details > .np-panel,
+  .now-playing-side.view-visualizer > .np-panel {
+    height: auto;
+  }
+
+  .now-playing-side .visualizer-stage {
+    height: clamp(160px, 55dvh, 320px);
+  }
+
+  .now-playing-views {
+    padding-top: 0;
+  }
+}
+
+/* Pantallas muy angostas: portada centrada y arriba, datos debajo */
+@media (max-width: 420px) {
+  .now-playing-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .now-playing-cover {
+    width: min(72vw, 260px);
   }
 }

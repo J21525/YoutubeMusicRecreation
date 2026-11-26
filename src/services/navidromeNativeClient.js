@@ -1,41 +1,27 @@
 import axios from 'axios';
+import { getSession, invalidateSession, refreshToken } from './authStore.js';
 
 const NATIVE_BASE_URL = '/navidrome';
 
-let tokenPromise = null;
+export const nativeClient = axios.create({ baseURL: NATIVE_BASE_URL, timeout: 20000 });
 
-const login = async () => {
-  const { data } = await axios.post(`${NATIVE_BASE_URL}/auth/login`, {
-    username: import.meta.env.VITE_NAVIDROME_USER,
-    password: import.meta.env.VITE_NAVIDROME_PASSWORD,
-  });
-  return data.token;
-};
-
-// Guardamos la "promesa" para que varias peticiones simultáneas hagan un solo login
-const getToken = () => {
-  if (!tokenPromise) {
-    tokenPromise = login().catch((error) => {
-      tokenPromise = null;
-      throw error;
-    });
-  }
-  return tokenPromise;
-};
-
-export const nativeClient = axios.create({ baseURL: NATIVE_BASE_URL });
-
-nativeClient.interceptors.request.use(async (config) => {
-  config.headers['X-ND-Authorization'] = `Bearer ${await getToken()}`;
+// El token JWT sale de la sesión iniciada por la persona (ya no hay credenciales en el código)
+nativeClient.interceptors.request.use((config) => {
+  const session = getSession();
+  if (!session) return Promise.reject(new axios.CanceledError('No active session'));
+  config.headers['X-ND-Authorization'] = `Bearer ${session.token}`;
   return config;
 });
 
-// Si el token expiró (401), hacemos login de nuevo y reintentamos una vez
-nativeClient.interceptors.response.use(undefined, async (error) => {
-  if (error.response?.status === 401 && !error.config._retried) {
-    error.config._retried = true;
-    tokenPromise = null;
-    return nativeClient(error.config);
-  }
-  throw error;
-});
+nativeClient.interceptors.response.use(
+  (response) => {
+    // Navidrome devuelve un token renovado en este encabezado cuando el actual está por vencer
+    const renewed = response.headers?.['x-nd-authorization'];
+    if (typeof renewed === 'string' && renewed.startsWith('Bearer ')) refreshToken(renewed.slice(7));
+    return response;
+  },
+  (error) => {
+    if (error.response?.status === 401) invalidateSession();
+    throw error;
+  },
+);

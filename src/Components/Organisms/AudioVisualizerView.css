@@ -5,7 +5,7 @@
 .visualizer-stage {
   position: relative;
   flex: 1;
-  min-height: 200px;
+  min-height: 180px;
   border-radius: 14px;
   background-color: rgb(0 0 0 / 0.3);
   overflow: hidden;

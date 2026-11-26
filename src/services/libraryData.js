@@ -5,6 +5,7 @@ import { shuffleArray } from '../utils/shuffle.js';
 import {
   getAlbumList,
   getGenres,
+  getRandomSongs,
   getStarredSongs,
   getTopSongs,
 } from './musicService.js';
@@ -48,3 +49,15 @@ export const loadShuffledGenreNames = (rankedNames) =>
 
 export const loadShuffledDecades = (decades) =>
   cachedFeed('shuffled-decades', async () => shuffleArray(decades));
+
+// Cuántas canciones de una muestra al azar hay de cada año: sirve para ofrecer solo años que existen
+// en la biblioteca. Pasa por la caché, así que varias secciones comparten una sola petición.
+export const loadYearCounts = () =>
+  cached('year-counts', async () => {
+    const sample = await getRandomSongs(500).catch(() => []);
+    const counts = new Map();
+    sample.forEach((song) => {
+      if (song.year) counts.set(song.year, (counts.get(song.year) ?? 0) + 1);
+    });
+    return [...counts.entries()];
+  });

@@ -25,6 +25,7 @@ import {
 } from '../services/musicService.js';
 import {
   loadGenres,
+  loadYearCounts,
   loadRecentAlbums,
   loadShuffledDecades,
   loadShuffledGenreNames,
@@ -34,6 +35,7 @@ import {
 } from '../services/libraryData.js';
 import { mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
+import { MOODS, REGIONS, decadeLabel, matchGenreNames } from './mixCatalog.js';
 
 const SECTION_SIZE = 20;
 const EMPTY = { title: '', items: [] };
@@ -125,6 +127,48 @@ const discovery = (index) =>
   albumsSection(`discovery-${index}`, DISCOVERY_TITLES[index % DISCOVERY_TITLES.length], () =>
     getAlbumList('random', SECTION_SIZE),
   );
+
+
+/* ---------- Mixes por año, década, ánimo y región ---------- */
+
+const MIX_SONGS = 80;
+
+// Mixes de canciones al azar entre dos años (Navidrome filtra con fromYear / toYear)
+const yearMixItem = (fromYear, toYear, title, description) => ({
+  id: `years-${fromYear}-${toYear}`,
+  title,
+  description,
+  loadSongs: () => getRandomSongs(MIX_SONGS, { fromYear, toYear }),
+});
+
+// Mezcla los géneros que coinciden con un ánimo o región: hasta 4, al azar, 50 canciones de cada uno
+const genresMixItem = (entry, genreNames, kindLabel) => {
+  const picked = shuffleArray(genreNames).slice(0, 4);
+  return {
+    id: `${kindLabel}-${entry.id}`,
+    title: `Mix ${entry.label}`,
+    description: `${entry.description} · ${picked.slice(0, 3).join(', ')}`,
+    loadSongs: async () => {
+      const lists = await Promise.all(picked.map((genre) => getSongsByGenre(genre, 50).catch(() => [])));
+      return uniqueById(shuffleArray(lists.flat())).slice(0, 100);
+    },
+  };
+};
+
+// Sección de mixes a partir de un catálogo (MOODS o REGIONS): solo las entradas que la biblioteca puede llenar
+const catalogMixes = (id, title, subtitle, catalog, kindLabel) => ({
+  id,
+  kind: 'mixes',
+  load: async () => {
+    const genreNames = (await loadGenres()).map((genre) => genre.value);
+    const items = shuffleArray(catalog)
+      .map((entry) => ({ entry, matches: matchGenreNames(genreNames, entry.keywords) }))
+      .filter(({ matches }) => matches.length > 0)
+      .slice(0, 5)
+      .map(({ entry, matches }) => genresMixItem(entry, matches, kindLabel));
+    return { title, subtitle, items };
+  },
+});
 
 /* ---------- Catálogo ---------- */
 
@@ -255,6 +299,31 @@ export const DYNAMIC_FEED_SECTIONS = [
       };
     },
   },
+  {
+    id: 'year-mixes',
+    kind: 'mixes',
+    load: async () => {
+      // Solo años que tienen música en la biblioteca; se sortean 5 distintos en cada recarga
+      const years = (await loadYearCounts()).filter(([, count]) => count >= 2).map(([year]) => year);
+      const items = shuffleArray(years)
+        .slice(0, 5)
+        .map((year) => yearMixItem(year, year, `Mix ${year}`, `Canciones al azar de ${year}`));
+      return { title: 'Mixes aleatorios por año', subtitle: 'Un viaje distinto en cada recarga', items };
+    },
+  },
+  {
+    id: 'decade-mixes',
+    kind: 'mixes',
+    load: async () => {
+      const decades = new Set((await loadYearCounts()).map(([year]) => Math.floor(year / 10) * 10));
+      const items = shuffleArray([...decades])
+        .slice(0, 5)
+        .map((decade) => yearMixItem(decade, decade + 9, `Mix ${decadeLabel(decade)}`, `Lo que sonaba entre ${decade} y ${decade + 9}`));
+      return { title: 'Mixes aleatorios por década', subtitle: 'Cada década, a tu manera', items };
+    },
+  },
+  catalogMixes('mood-mixes', 'Mixes por estado de ánimo', 'Según el género de tu música', MOODS, 'mood'),
+  catalogMixes('region-mixes', 'Mixes por región del mundo', 'Ritmos de distintos lugares', REGIONS, 'region'),
   {
     id: 'rediscover',
     kind: 'carousel',

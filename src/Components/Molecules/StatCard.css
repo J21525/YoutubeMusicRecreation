@@ -1,0 +1,26 @@
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 14px;
+  background-color: var(--surface);
+}
+
+.stat-card-value {
+  font-size: calc(28px * var(--text-scale));
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.stat-card-label {
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
+}
+
+.stat-card-hint {
+  font-size: calc(11px * var(--text-scale));
+  color: var(--text-faint);
+}

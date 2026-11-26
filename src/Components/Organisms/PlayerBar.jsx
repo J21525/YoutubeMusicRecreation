@@ -31,6 +31,8 @@ function PlayerBar() {
     isPlaying,
     currentTime,
     duration,
+    bufferedRanges,
+    isBuffering,
     volume,
     isMuted,
     seekTo,
@@ -99,7 +101,13 @@ function PlayerBar() {
             onClick={cycleRepeatMode}
           />
         </div>
-        <ProgressBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
+        <ProgressBar
+          currentTime={currentTime}
+          duration={duration}
+          onSeek={seekTo}
+          buffered={bufferedRanges}
+          isBuffering={isBuffering}
+        />
       </div>
 
       <div className="player-actions">

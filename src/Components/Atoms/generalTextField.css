@@ -1,0 +1,56 @@
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.text-field-label {
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.text-field-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgb(var(--fg-rgb) / 0.25);
+  border-radius: 10px;
+  background-color: rgb(var(--fg-rgb) / 0.07);
+  transition: border-color 0.15s;
+}
+
+.text-field-control:focus-within {
+  border-color: var(--text);
+}
+
+.text-field.has-error .text-field-control {
+  border-color: #ff6b6b;
+}
+
+.text-field.is-locked .text-field-control {
+  background-color: rgb(var(--fg-rgb) / 0.03);
+  border-style: dashed;
+}
+
+.text-field-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: max(16px, calc(15px * var(--text-scale))); /* 16px mínimo: evita el zoom automático en iPhone */
+}
+
+.text-field-input:disabled,
+.text-field-input:read-only {
+  opacity: 0.7;
+}
+
+.text-field-error {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  color: #ff8a8a;
+}
