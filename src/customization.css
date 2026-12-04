@@ -1,0 +1,118 @@
+/* ---------- Personalización ----------
+   Aquí se aplican las opciones de la configuración (tipografías, estilos de barra y listas, fondos...).
+   Todo depende de variables y atributos que pone applySettingsToDocument(): no hay colores fijos. */
+
+body {
+  font-family: var(--font-body, Roboto, Arial, sans-serif);
+}
+
+/* Tipografía por zona */
+:root .titulo-seccion,
+:root .now-playing-title,
+:root .profile-selector-title,
+:root .wrapped-big,
+:root .wrapped-huge {
+  font-family: var(--font-heading, inherit);
+}
+
+:root .player-bar {
+  font-family: var(--font-player, inherit);
+}
+
+:root .lyrics-view,
+:root .lyrics-line {
+  font-family: var(--font-lyrics, inherit);
+}
+
+/* Barra de reproducción */
+:root[data-player-style='floating'] .player-bar {
+  margin: 0 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-ui, 12px) + 4px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+}
+
+:root[data-player-style='glass'] .player-bar {
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+:root[data-player-style='compact'] .player-bar {
+  padding-block: 4px;
+}
+
+:root[data-player-style='compact'] .player-info-text .texto-secundario {
+  font-size: calc(11px * var(--text-scale));
+}
+
+:root[data-player-style='accent'] .player-bar {
+  border-top: 3px solid var(--accent);
+}
+
+/* Estilo de las listas de canciones */
+:root[data-list-style='zebra'] .track-row:nth-child(even) {
+  background-color: rgb(var(--fg-rgb) / 0.05);
+}
+
+:root[data-list-style='cards'] .track-row {
+  margin-bottom: 6px;
+  background-color: var(--surface);
+  border-radius: var(--radius-ui, 12px);
+}
+
+:root[data-list-style='lines'] .track-row {
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+:root[data-list-style='minimal'] .track-row-cover {
+  display: none;
+}
+
+/* Forma de las portadas (canciones, cola, rankings, tarjetas de álbum y canción) */
+:root .track-row-cover,
+:root .queue-item-cover,
+:root .ranked-list-cover:not(.round),
+:root .espacio-imagen.album,
+:root .espacio-imagen.cancion,
+:root .espacio-imagen.album .imagen,
+:root .espacio-imagen.cancion .imagen {
+  border-radius: var(--cover-radius, 8px);
+}
+
+/* Redondeo general de paneles y ventanas */
+:root .dialog,
+:root .stat-card,
+:root .stats-panel,
+:root .mix-card,
+:root .login-form,
+:root .setting-row {
+  border-radius: var(--radius-ui, 12px);
+}
+
+/* Movimiento reducido elegido por la persona (además del ajuste del sistema) */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Fondo de pantalla: se ve detrás del contenido; las barras laterales se vuelven translúcidas */
+:root[data-wallpaper='on'] body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--bg-app) 74%, transparent), color-mix(in srgb, var(--bg-app) 74%, transparent)),
+    var(--wallpaper-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+:root[data-wallpaper='on'] .sidebar-lateral,
+:root[data-wallpaper='on'] .navbar-superior {
+  background-color: color-mix(in srgb, var(--bg-chrome) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}

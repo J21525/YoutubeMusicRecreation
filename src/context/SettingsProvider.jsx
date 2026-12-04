@@ -31,6 +31,14 @@ function SettingsProvider({ children }) {
         elements: { ...current.nowPlaying.elements, [id]: visible },
       },
     }));
+  // Transcodificación (settings.transcoding): opciones generales y un interruptor por tipo de archivo
+  const updateTranscoding = (key, value) =>
+    setSettings((current) => ({ ...current, transcoding: { ...current.transcoding, [key]: value } }));
+  const updateTranscodingType = (typeId, enabled) =>
+    setSettings((current) => ({
+      ...current,
+      transcoding: { ...current.transcoding, types: { ...current.transcoding.types, [typeId]: enabled } },
+    }));
   const resetNowPlaying = () =>
     setSettings((current) => ({ ...current, nowPlaying: DEFAULT_NOW_PLAYING }));
 
@@ -43,6 +51,8 @@ function SettingsProvider({ children }) {
         updateNowPlaying,
         updateNowPlayingElement,
         resetNowPlaying,
+        updateTranscoding,
+        updateTranscodingType,
       }}
     >
       {children}

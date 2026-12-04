@@ -30,3 +30,13 @@
     gap: 10px;
   }
 }
+
+.choice-select {
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.25);
+  border-radius: 8px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: calc(14px * var(--text-scale));
+}

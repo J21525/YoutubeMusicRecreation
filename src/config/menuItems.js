@@ -1,6 +1,7 @@
 // Ítems del menú lateral.
 export const MENU_ITEMS = [
   { id: 'home', label: 'Inicio', to: '/', icon: 'home' },
+  { id: 'library', label: 'Biblioteca', to: '/library', icon: 'history' },
   { id: 'favorites', label: 'Favoritos', to: '/favorites', icon: 'heart' },
   { id: 'albums', label: 'Álbumes', to: '/albums', icon: 'album' },
   { id: 'tracks', label: 'Pistas', to: '/tracks', icon: 'music-note' },

@@ -1,0 +1,43 @@
+.wallpaper-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px;
+}
+
+.wallpaper-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: var(--surface);
+  background-size: cover;
+  background-position: center;
+  color: var(--text-muted);
+  font-size: calc(12px * var(--text-scale));
+  cursor: pointer;
+}
+
+.wallpaper-option.is-selected {
+  border-color: var(--text);
+}
+
+.wallpaper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wallpaper-error {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  color: #ff8a8a;
+}

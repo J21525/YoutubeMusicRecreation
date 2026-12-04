@@ -85,6 +85,22 @@ export const getAllSongs = async (offset = 0, size = 60) => {
   return data;
 };
 
+// Solo canciones (para buscar covers, remixes, versiones en vivo...)
+export const searchSongs = async (query, count = 60) => {
+  const { data } = await navidromeClient.get('/search3', {
+    params: { query, songCount: count, albumCount: 0, artistCount: 0 },
+  });
+  return unwrap(data).searchResult3?.song ?? [];
+};
+
+// Canciones escuchadas más recientemente por ESTE usuario (API nativa, ordenadas por la fecha de última escucha)
+export const getRecentlyPlayedSongs = async (size = 60) => {
+  const { data } = await nativeClient.get('/api/song', {
+    params: { _start: 0, _end: size, _sort: 'playDate', _order: 'DESC' },
+  });
+  return data.filter((song) => song.playCount > 0 && song.playDate && !song.playDate.startsWith('0001'));
+};
+
 // Canciones parecidas a una dada (Navidrome las busca con sus agentes, por ejemplo Last.fm).
 // Puede devolver una lista vacía si el servidor no tiene esa información.
 export const getSimilarSongs = async (songId, count = 30) => {

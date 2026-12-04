@@ -8,6 +8,9 @@ export const GUEST_PROFILE = Object.freeze({
   displayName: 'Invitado',
   avatarId: 'guest',
   customImage: null,
+  bio: '',
+  color: null,
+  bannerImageId: null,
   isGuest: true,
 });
 

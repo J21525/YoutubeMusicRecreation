@@ -1,0 +1,96 @@
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.activity-group-title {
+  margin: 0 0 8px;
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.activity-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--row-pad-y, 6px) 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.activity-row:hover,
+.activity-row:focus-visible {
+  background-color: rgb(var(--fg-rgb) / 0.08);
+  outline: none;
+}
+
+.activity-cover {
+  width: var(--row-cover, 44px);
+  height: var(--row-cover, 44px);
+  flex-shrink: 0;
+  border-radius: var(--cover-radius, 8px);
+  object-fit: cover;
+}
+
+.activity-cover.round {
+  border-radius: 50%;
+}
+
+.activity-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.activity-title,
+.activity-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-title {
+  font-size: calc(14px * var(--text-scale));
+}
+
+.activity-subtitle,
+.activity-meta {
+  font-size: calc(12px * var(--text-scale));
+  color: var(--text-muted);
+}
+
+.activity-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.activity-empty {
+  margin: 0;
+  font-size: calc(14px * var(--text-scale));
+  color: var(--text-muted);
+}

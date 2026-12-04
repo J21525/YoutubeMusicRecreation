@@ -7,6 +7,16 @@ import WrappedStory from './WrappedStory.jsx';
 import { PERIOD_OPTIONS, buildPeriod } from '../../utils/wrappedPeriods.js';
 import '../Organisms/WrappedBuilder.css';
 
+const SOURCE_OPTIONS = [
+  { value: 'page', label: 'Esta página' },
+  { value: 'navidrome', label: 'Mi usuario de Navidrome' },
+];
+
+const SOURCE_HELP = {
+  page: 'Usa el historial que esta web anota en este dispositivo cada vez que escuchas algo: fechas exactas, horarios y hábitos. Solo incluye lo escuchado aquí desde que empezó a anotar.',
+  navidrome: 'Usa los contadores de tu usuario en Navidrome, que incluyen todo lo escuchado desde cualquier aplicación. «Todo el tiempo» es exacto; un lapso concreto es aproximado (Navidrome solo guarda la última fecha de cada canción) y no muestra hábitos de horario.',
+};
+
 const toInputDate = (date) => {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -18,6 +28,7 @@ function WrappedBuilder() {
   const [periodValue, setPeriodValue] = useState('year');
   const [customFrom, setCustomFrom] = useState(() => toInputDate(new Date(Date.now() - 30 * 86_400_000)));
   const [customTo, setCustomTo] = useState(() => toInputDate(new Date()));
+  const [sourceValue, setSourceValue] = useState('page');
   const [activePeriod, setActivePeriod] = useState(null);
   const [error, setError] = useState('');
 
@@ -28,7 +39,7 @@ function WrappedBuilder() {
       return;
     }
     setError('');
-    setActivePeriod(period);
+    setActivePeriod({ ...period, source: sourceValue });
   };
 
   return (
@@ -36,6 +47,11 @@ function WrappedBuilder() {
       <AtomoTexto texto="Crea tu Wrapped" tipo="seccion" />
       <AtomoTexto texto="Un resumen en diapositivas de lo que escuchaste en el lapso que elijas: minutos, canciones, artistas, géneros y hábitos." />
 
+      <AtomoTexto texto="¿De dónde salen los datos?" tipo="cancion" />
+      <SegmentedControl etiqueta="Fuente de los datos" options={SOURCE_OPTIONS} value={sourceValue} onChange={setSourceValue} />
+      <AtomoTexto texto={SOURCE_HELP[sourceValue]} />
+
+      <AtomoTexto texto="¿De qué lapso?" tipo="cancion" />
       <SegmentedControl etiqueta="Lapso del Wrapped" options={PERIOD_OPTIONS} value={periodValue} onChange={setPeriodValue} />
 
       {periodValue === 'custom' && (
@@ -50,7 +66,6 @@ function WrappedBuilder() {
         <AtomoBoton texto="Crear Wrapped" tipo="primario" icono="sparkle" onClick={handleCreate} />
       </div>
 
-      <AtomoTexto texto="Las fechas exactas salen del historial que esta web anota en este dispositivo. Si aún no hay anotaciones en el lapso, se usa una aproximación con la última escucha que guarda Navidrome." />
 
       {activePeriod && <WrappedStory period={activePeriod} onClose={() => setActivePeriod(null)} />}
     </section>

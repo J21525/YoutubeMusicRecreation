@@ -3,6 +3,7 @@ import { PlayerContext } from './PlayerContext.js';
 import { getAlbumTracks, getPlaylistTracks } from '../services/musicService';
 import { mapSongToTrack } from '../utils/mappers';
 import { shuffleArray } from '../utils/shuffle';
+import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 
 const REPEAT_MODES = ['off', 'all', 'one'];
 
@@ -46,6 +47,7 @@ function PlayerProvider({ children }) {
         playQueue(tracks, tracks.findIndex((t) => t.id === item.track.id));
         return;
       }
+      if (item.kind === 'playlist') recordPlaylistPlay({ id: item.id, name: item.titulo });
       const songs =
         item.kind === 'playlist'
           ? await getPlaylistTracks(item.id)

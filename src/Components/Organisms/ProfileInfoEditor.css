@@ -1,0 +1,61 @@
+.profile-info-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-info-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 110px;
+  padding: 10px;
+  border-radius: var(--radius-ui, 12px);
+  background-color: var(--surface-tint);
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-info-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-info-color {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-info-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-info-message {
+  font-size: calc(13px * var(--text-scale));
+  color: var(--text-muted);
+}
+
+.profile-info-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -6px;
+}
+
+.profile-info-preset {
+  width: 64px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+
+.profile-info-preset.is-selected {
+  border-color: var(--text);
+}

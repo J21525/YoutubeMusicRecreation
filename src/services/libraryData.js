@@ -6,6 +6,7 @@ import {
   getAlbumList,
   getGenres,
   getRandomSongs,
+  getRecentlyPlayedSongs,
   getStarredSongs,
   getTopSongs,
 } from './musicService.js';
@@ -61,3 +62,10 @@ export const loadYearCounts = () =>
     });
     return [...counts.entries()];
   });
+
+export const loadRecentlyPlayedSongs = () =>
+  cached('recently-played-songs', () => getRecentlyPlayedSongs(100).catch(() => []));
+
+// Lista en orden aleatorio, compartida entre secciones para que no repitan elemento (se vuelve a sortear al recargar)
+export const loadShuffled = (key, list) => cachedFeed(`shuffled-${key}`, async () => shuffleArray(list));
+export const loadShuffledTopSongs = async () => loadShuffled('top-songs', await loadTopSongs());

@@ -111,15 +111,24 @@ export const loadUserStats = async () => {
   };
 };
 
-/* ---------- Wrapped (por fechas) ---------- */
+/* ---------- Wrapped ---------- */
 
-// Reproducciones de un lapso. Con historial de la web usa las fechas exactas; si no hay ninguna en el lapso,
-// usa de forma APROXIMADA la fecha de la última reproducción que guarda Navidrome (cada canción cuenta una vez).
-export const loadWrappedPlays = async ({ from, to }) => {
+// Reproducciones para el Wrapped, según la FUENTE que elige la persona al crearlo:
+//  - 'page'      el historial que anota esta web (fechas exactas; solo existe desde que se usa)
+//  - 'navidrome' lo que Navidrome ha contado para el usuario. "Todo el tiempo" usa los contadores completos; con un lapso
+//                concreto es APROXIMADO: cada canción cuenta una vez, según la fecha de su última escucha
+export const loadWrappedPlays = async ({ from, to, source, isAll }) => {
   const inRange = (timestamp) => timestamp && timestamp >= from && timestamp <= to;
-  const tracked = historyToPlays(readHistory()).filter((play) => inRange(play.timestamp));
-  if (tracked.length > 0) return { plays: tracked, source: 'history' };
 
-  const played = (await fetchPlayedSongs()).map(songToPlay).filter((play) => inRange(play.timestamp));
-  return { plays: played.map((play) => ({ ...play, count: 1 })), source: 'navidrome' };
+  if (source === 'page') {
+    const plays = historyToPlays(readHistory()).filter((play) => (isAll ? true : inRange(play.timestamp)));
+    return { plays, source: 'page' };
+  }
+
+  const played = (await fetchPlayedSongs()).map(songToPlay);
+  if (isAll) return { plays: played, source: 'navidrome' };
+  return {
+    plays: played.filter((play) => inRange(play.timestamp)).map((play) => ({ ...play, count: 1 })),
+    source: 'navidrome-approx',
+  };
 };

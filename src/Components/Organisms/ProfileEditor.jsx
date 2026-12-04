@@ -4,11 +4,12 @@ import AtomoBoton from '../Atoms/generalbutton.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import ProfileFields from '../Molecules/ProfileFields.jsx';
 import { validateDisplayName } from '../../utils/credentialRules.js';
+import { hasVault } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
 // Edita el nombre y la imagen de un perfil guardado, o lo olvida (borra sus datos locales).
 // Los cambios solo existen en este dispositivo: nunca se envían a Navidrome.
-function ProfileEditor({ profile, onSave, onForget, onBack }) {
+function ProfileEditor({ profile, onSave, onForget, onRemoveVault, onBack }) {
   const [look, setLook] = useState({
     displayName: profile.displayName,
     avatarId: profile.avatarId,
@@ -42,6 +43,10 @@ function ProfileEditor({ profile, onSave, onForget, onBack }) {
       />
 
       <AtomoBoton tipo="primario" texto="Guardar cambios" icono="check" onClick={handleSave} />
+
+      {hasVault(profile.accountId) && (
+        <AtomoBoton tipo="secundario" texto="Quitar clave de acceso rápido" icono="lock" onClick={onRemoveVault} />
+      )}
 
       {isConfirmingForget ? (
         <>

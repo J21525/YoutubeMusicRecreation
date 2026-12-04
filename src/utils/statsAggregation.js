@@ -87,3 +87,26 @@ export const formatDuration = (minutes) => {
   const hours = Math.floor(minutes / 60);
   return hours >= 48 ? `${(minutes / 1440).toFixed(1)} días` : `${hours} h ${minutes % 60} min`;
 };
+
+// "Personalidad de oyente" al estilo de los resúmenes anuales: se deduce de cómo se reparten las reproducciones
+// (repites mucho o exploras), de la época de tu música y, si hay fechas, de la hora en que escuchas.
+export const listenerPersona = (summary, habits) => {
+  const variety = summary.totalPlays > 0 ? summary.uniqueSongs / summary.totalPlays : 0;
+  const [topDecade] = summary.topDecades;
+  const currentYear = new Date().getFullYear();
+
+  if (summary.totalPlays >= 20 && variety >= 0.8) {
+    return { emoji: '🧭', name: 'El Explorador', text: 'Casi nunca repites: cada reproducción es un descubrimiento.' };
+  }
+  if (summary.totalPlays >= 20 && variety <= 0.35) {
+    return { emoji: '🔁', name: 'El Fiel', text: 'Cuando algo te gusta, lo escuchas una y otra vez.' };
+  }
+  if (topDecade && topDecade.decade <= currentYear - 25) {
+    return { emoji: '📼', name: 'El Nostálgico', text: 'Tu corazón musical vive en otra época.' };
+  }
+  if (habits) {
+    const persona = listenerPersonality(habits.topHour);
+    return { emoji: habits.topHour >= 5 && habits.topHour < 18 ? '☀️' : '🌙', ...persona };
+  }
+  return { emoji: '🎧', name: 'El Oyente Equilibrado', text: 'Un poco de todo, siempre con buena música.' };
+};

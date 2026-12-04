@@ -7,6 +7,7 @@ import { queryClient } from '../services/queryClient.js';
 import { getLockRemainingMs, registerFailedAttempt, resetLoginGuard } from '../utils/loginGuard.js';
 import { getAccountId, removeAccountData } from '../utils/accountStorage.js';
 import { readProfiles, saveProfiles } from '../utils/profileStorage.js';
+import { clearVault, openVault, saveToVault } from '../utils/vault.js';
 
 // Maneja quién está dentro: iniciar/cerrar sesión, perfiles guardados en el dispositivo y el invitado.
 function AuthProvider({ children }) {
@@ -20,7 +21,7 @@ function AuthProvider({ children }) {
       return next;
     });
 
-  const signIn = async ({ username, password, remember = false, displayName, avatarId, customImage }) => {
+  const signIn = async ({ username, password, remember = false, displayName, avatarId, customImage, vaultSecret }) => {
     const lockMs = getLockRemainingMs();
     if (lockMs > 0) {
       throw new AuthError('locked', `Demasiados intentos fallidos. Espera ${Math.ceil(lockMs / 1000)} s.`);
@@ -43,6 +44,7 @@ function AuthProvider({ children }) {
 
     commitProfiles((current) => {
       const profile = {
+        ...existing,
         accountId,
         username: result.username,
         displayName: displayName?.trim() || existing?.displayName || result.username,
@@ -55,8 +57,33 @@ function AuthProvider({ children }) {
         : [...current, profile];
     });
 
+    // Clave de acceso rápido (opcional): la contraseña queda cifrada en la base de datos interna
+    if (vaultSecret) await saveToVault(accountId, password, vaultSecret);
+
     queryClient.clear(); // nada de la cuenta anterior debe quedar en memoria
     startSession({ ...result, remember, isGuest: false });
+  };
+
+  // Entrar con la clave rápida: se descifra la contraseña guardada y se inicia sesión de forma normal
+  const signInWithVault = async ({ accountId, secret, remember = false }) => {
+    const profile = profiles.find((item) => item.accountId === accountId);
+    if (!profile) throw new AuthError('no_profile', 'Este perfil ya no existe.');
+    const password = await openVault(accountId, secret);
+    try {
+      await signIn({ username: profile.username, password, remember });
+    } catch (error) {
+      if (error instanceof AuthError && error.code === 'bad_credentials') {
+        clearVault(accountId); // la contraseña cambió en Navidrome: la copia guardada ya no sirve
+        commitProfiles((current) => [...current]);
+        throw new AuthError('stale_vault', 'La contraseña guardada ya no es válida. Escribe la nueva.');
+      }
+      throw error;
+    }
+  };
+
+  const removeVault = (accountId) => {
+    clearVault(accountId);
+    commitProfiles((current) => [...current]); // fuerza a que la interfaz se actualice
   };
 
   // Las credenciales del invitado salen de la configuración, nunca de lo que haya en pantalla
@@ -93,6 +120,9 @@ function AuthProvider({ children }) {
     const accountId = getAccountId(session.username);
     activeProfile =
       profiles.find((profile) => profile.accountId === accountId) ?? {
+        bio: '',
+        color: null,
+        bannerImageId: null,
         accountId,
         username: session.username,
         displayName: session.username,
@@ -110,6 +140,8 @@ function AuthProvider({ children }) {
         activeProfile,
         endReason,
         signIn,
+        signInWithVault,
+        removeVault,
         signInAsGuest,
         signOut,
         updateProfile,

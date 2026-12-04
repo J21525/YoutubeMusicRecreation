@@ -9,6 +9,7 @@ import ProfileFields from '../Molecules/ProfileFields.jsx';
 import LoginSkeleton from '../Molecules/LoginSkeleton.jsx';
 import { DEFAULT_AVATAR_ID, GUEST_CREDENTIALS } from '../../config/authConfig.js';
 import { validateDisplayName, validatePassword, validateUsername } from '../../utils/credentialRules.js';
+import { MIN_VAULT_SECRET_LENGTH, hasVault, isVaultAvailable } from '../../utils/vault.js';
 import '../Organisms/LoginForm.css';
 
 // Formulario de acceso en tres modos:
@@ -21,9 +22,14 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
   const [remember, setRemember] = useState(false);
   const [look, setLook] = useState({ displayName: '', avatarId: DEFAULT_AVATAR_ID, customImage: null });
   const [errors, setErrors] = useState({});
+  const [saveVault, setSaveVault] = useState(false);
+  const [vaultSecret, setVaultSecret] = useState('');
 
   const isGuest = mode === 'guest';
   const isExisting = mode === 'existing';
+  // Perfil con clave rápida guardada: se entra con ella, o con la contraseña si la persona lo prefiere
+  const [usePassword, setUsePassword] = useState(false);
+  const isQuickLogin = isExisting && hasVault(profile.accountId) && isVaultAvailable() && !usePassword;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -34,7 +40,21 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       return;
     }
 
+    if (isQuickLogin) {
+      const secretError = vaultSecret ? '' : 'Escribe tu clave de acceso rápido.';
+      setErrors({ vaultSecret: secretError });
+      if (secretError) return;
+      const secret = vaultSecret;
+      setVaultSecret('');
+      await onSubmit({ vault: true, secret, remember });
+      return;
+    }
+
     const nextErrors = {
+      vaultSecret:
+        saveVault && vaultSecret.length < MIN_VAULT_SECRET_LENGTH
+          ? `La clave de acceso rápido necesita al menos ${MIN_VAULT_SECRET_LENGTH} caracteres.`
+          : '',
       username: isExisting ? '' : validateUsername(username),
       password: validatePassword(password),
       displayName: isExisting ? '' : validateDisplayName(look.displayName),
@@ -46,10 +66,12 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
       username: isExisting ? profile.username : username.trim(),
       password,
       remember,
+      vaultSecret: saveVault ? vaultSecret : undefined,
       ...(isExisting ? {} : look),
     };
-    // La contraseña se borra del formulario en cuanto se envía, haya salido bien o mal
+    // La contraseña y la clave rápida se borran del formulario en cuanto se envían, haya salido bien o mal
     setPassword('');
+    setVaultSecret('');
     await onSubmit(values);
   };
 
@@ -105,14 +127,48 @@ function LoginForm({ mode, profile, isSubmitting, serverError, onSubmit, onBack 
         autoFocus={mode === 'new'}
       />
 
-      <PasswordField
-        id="login-password"
-        value={isGuest ? GUEST_CREDENTIALS.password : password}
-        onChange={setPassword}
-        readOnly={isGuest}
-        error={errors.password}
-        autoFocus={isExisting}
-      />
+      {isQuickLogin ? (
+        <>
+          <PasswordField
+            id="login-quick-secret"
+            label="Clave de acceso rápido"
+            value={vaultSecret}
+            onChange={setVaultSecret}
+            error={errors.vaultSecret}
+            autoFocus
+          />
+          <button type="button" className="login-form-link" onClick={() => setUsePassword(true)}>
+            Usar mi contraseña de Navidrome
+          </button>
+        </>
+      ) : (
+        <PasswordField
+          id="login-password"
+          value={isGuest ? GUEST_CREDENTIALS.password : password}
+          onChange={setPassword}
+          readOnly={isGuest}
+          error={errors.password}
+          autoFocus={isExisting}
+        />
+      )}
+
+      {!isGuest && !isQuickLogin && isVaultAvailable() && (
+        <>
+          <label className="login-form-remember">
+            <input type="checkbox" checked={saveVault} onChange={(event) => setSaveVault(event.target.checked)} />
+            <span>Guardar mi contraseña cifrada con una clave de acceso rápido</span>
+          </label>
+          {saveVault && (
+            <PasswordField
+              id="login-vault-secret"
+              label={`Clave de acceso rápido (mínimo ${MIN_VAULT_SECRET_LENGTH} caracteres)`}
+              value={vaultSecret}
+              onChange={setVaultSecret}
+              error={errors.vaultSecret}
+            />
+          )}
+        </>
+      )}
 
       {!isGuest && (
         <label className="login-form-remember">

@@ -21,10 +21,15 @@ import {
   getArtists,
   getPlaylists,
   getRandomSongs,
+  getSimilarSongs,
   getSongsByGenre,
+  searchSongs,
 } from '../services/musicService.js';
 import {
   loadGenres,
+  loadRecentlyPlayedSongs,
+  loadShuffled,
+  loadShuffledTopSongs,
   loadYearCounts,
   loadRecentAlbums,
   loadShuffledDecades,
@@ -35,6 +40,7 @@ import {
 } from '../services/libraryData.js';
 import { mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
+import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
 import { MOODS, REGIONS, decadeLabel, matchGenreNames } from './mixCatalog.js';
 
 const SECTION_SIZE = 20;
@@ -170,6 +176,70 @@ const catalogMixes = (id, title, subtitle, catalog, kindLabel) => ({
   },
 });
 
+
+/* ---------- Recaps, momento, similares, covers, presentaciones y ánimo ---------- */
+
+const songCards = (songs, size = SECTION_SIZE) => songs.slice(0, size).map(mapSongToCard);
+
+// Canciones que cuadran con una expresión regular en su título (los resultados de búsqueda traen mucho ruido)
+const titleMatchSection = (id, title, subtitle, queries, pattern) => ({
+  id,
+  kind: 'carousel',
+  load: async () => {
+    const lists = await Promise.all(queries.map((query) => searchSongs(query, 80).catch(() => [])));
+    const songs = uniqueById(lists.flat()).filter((song) => pattern.test(song.title ?? '') || pattern.test(song.album ?? ''));
+    return { title, subtitle, items: songCards(shuffleArray(songs)) };
+  },
+});
+
+// "Similares a «X»": usa lo que Navidrome sabe de canciones parecidas; si no sabe nada, cae al mismo género
+const similarTo = (index) => ({
+  id: `similar-${index}`,
+  kind: 'carousel',
+  load: async () => {
+    let base = (await loadShuffledTopSongs())[index];
+    if (!base) [base] = await getRandomSongs(1);
+    if (!base) return EMPTY;
+
+    let songs = await getSimilarSongs(base.id, 40).catch(() => []);
+    if (songs.length < 6 && songGenre(base)) {
+      songs = await getSongsByGenre(songGenre(base), 60).catch(() => []);
+    }
+    return {
+      title: `Similares a «${base.title}»`,
+      subtitle: base.artist,
+      items: songCards(shuffleArray(songs.filter((song) => song.id !== base.id))),
+    };
+  },
+});
+
+// "Para tu ánimo": canciones de los géneros que encajan con un estado de ánimo de la biblioteca
+const moodSongs = (index) => ({
+  id: `mood-songs-${index}`,
+  kind: 'carousel',
+  load: async () => {
+    const genreNames = (await loadGenres()).map((genre) => genre.value);
+    const moods = await loadShuffled('moods', MOODS);
+    const candidates = moods
+      .map((mood) => ({ mood, matches: matchGenreNames(genreNames, mood.keywords) }))
+      .filter(({ matches }) => matches.length > 0);
+    const pick = candidates[index];
+    if (!pick) return EMPTY;
+
+    const lists = await Promise.all(
+      shuffleArray(pick.matches).slice(0, 3).map((genre) => getSongsByGenre(genre, 50).catch(() => [])),
+    );
+    return {
+      title: `Para tu ánimo: ${pick.mood.label}`,
+      subtitle: pick.mood.description,
+      items: songCards(shuffleArray(uniqueById(lists.flat()))),
+    };
+  },
+});
+
+// Distancia entre dos horas del día (23 y 0 están a 1 hora)
+const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - Math.abs(first - second));
+
 /* ---------- Catálogo ---------- */
 
 // Siempre primeras, en este orden
@@ -299,6 +369,56 @@ export const DYNAMIC_FEED_SECTIONS = [
       };
     },
   },
+  {
+    id: 'recap',
+    kind: 'carousel',
+    load: async () => {
+      const week = historySince(7);
+      if (week.length >= 3) {
+        const minutes = Math.round(week.reduce((total, entry) => total + entry.d, 0) / 60);
+        return {
+          title: 'Tu recap de la semana',
+          subtitle: `${week.length} reproducciones · ${minutes} min en los últimos 7 días`,
+          items: songCards(rankHistorySongs(week)),
+        };
+      }
+      // Sin historial de esta web: lo último que Navidrome sabe que escuchaste
+      return { title: 'Tu recap reciente', subtitle: 'Lo último que escuchaste', items: songCards(await loadRecentlyPlayedSongs()) };
+    },
+  },
+  {
+    id: 'moment',
+    kind: 'carousel',
+    load: async () => {
+      const month = rankHistorySongs(historySince(30));
+      if (month.length >= 5) {
+        return { title: 'Canciones del momento', subtitle: 'Lo que más suena en tu último mes', items: songCards(month) };
+      }
+      const recent = await loadRecentlyPlayedSongs();
+      return { title: 'Canciones del momento', subtitle: 'Lo que escuchaste hace poco', items: songCards(recent) };
+    },
+  },
+  {
+    id: 'this-hour',
+    kind: 'carousel',
+    load: async () => {
+      const hour = new Date().getHours();
+      const matching = historySince(90).filter((entry) => hourDistance(new Date(entry.ts).getHours(), hour) <= 1);
+      const ranked = rankHistorySongs(matching);
+      if (ranked.length < 4) return EMPTY;
+      return {
+        title: 'Para esta hora del día',
+        subtitle: `Lo que sueles escuchar cerca de las ${String(hour).padStart(2, '0')}:00`,
+        items: songCards(ranked),
+      };
+    },
+  },
+  similarTo(0),
+  similarTo(1),
+  titleMatchSection('covers-remixes', 'Covers y remixes', 'Versiones distintas de tus canciones', ['remix', 'cover', 'version'], /\b(remix|remixed|cover|covers|version|versión|rework|bootleg|mashup)\b|mix\)/i),
+  titleMatchSection('live-performances', 'Presentaciones en vivo', 'Conciertos, sesiones y versiones en directo', ['live', 'en vivo', 'unplugged'], /\b(live|en vivo|unplugged|concert|concierto|sessions?|mtv)\b/i),
+  moodSongs(0),
+  moodSongs(1),
   {
     id: 'year-mixes',
     kind: 'mixes',

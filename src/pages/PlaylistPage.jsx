@@ -7,6 +7,7 @@ import DetailHeader from '../Components/Molecules/DetailHeader.jsx';
 import PlaybackActions from '../Components/Molecules/PlaybackActions.jsx';
 import EmptyState from '../Components/Molecules/EmptyState.jsx';
 import TrackList from '../Components/Organisms/TrackList.jsx';
+import { recordPlaylistPlay } from '../utils/listeningHistory.js';
 import { useRemoteData } from '../hooks/useRemoteData.js';
 import { useLibrary } from '../hooks/useLibrary.js';
 import { useSongList } from '../hooks/useSongList.js';
@@ -60,7 +61,10 @@ function PlaylistPage() {
             imagen={getCoverArtUrl(playlist.coverArt ?? `pl-${playlist.id}`, 500)}
             textoAlt={playlist.name}
             tipo="grande"
-            onClick={() => playAll(songs)}
+            onClick={() => {
+              recordPlaylistPlay(playlist);
+              playAll(songs);
+            }}
           />
         }
         label="Lista de reproducción"

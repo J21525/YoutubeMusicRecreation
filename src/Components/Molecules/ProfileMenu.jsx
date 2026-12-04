@@ -3,6 +3,7 @@ import ProfileAvatar from '../Atoms/ProfileAvatar.jsx';
 import AtomoIcono from '../Atoms/generalIcon.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useUi } from '../../hooks/useUi.js';
+import { bannerCss } from '../../utils/banner.js';
 import '../Molecules/ProfileMenu.css';
 
 // Botón con la imagen del perfil en la barra superior: muestra quién está dentro y permite cerrar sesión
@@ -45,11 +46,15 @@ function ProfileMenu() {
 
       {isOpen && (
         <div className="profile-menu-popover" role="menu">
-          <div className="profile-menu-header">
+          <div
+            className="profile-menu-header"
+            style={bannerCss(activeProfile.bannerImageId) ? { backgroundImage: bannerCss(activeProfile.bannerImageId) } : undefined}
+          >
             <ProfileAvatar avatarId={activeProfile.avatarId} customImage={activeProfile.customImage} name="" size={44} />
             <div className="profile-menu-names">
               <strong>{activeProfile.displayName}</strong>
               <span>{isGuest ? 'Sesión de invitado' : `@${activeProfile.username}`}</span>
+              {activeProfile.bio && <span>{activeProfile.bio}</span>}
             </div>
           </div>
           <button

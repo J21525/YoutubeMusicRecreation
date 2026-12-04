@@ -53,6 +53,14 @@ const buildUrl = (endpoint, extraParams) => {
 export const getCoverArtUrl = (coverArtId, size = 300) =>
   coverArtId ? buildUrl('getCoverArt', { id: coverArtId, size }) : '';
 
-// "raw" entrega el archivo original: el servidor admite peticiones por rangos (Range),
-// así que el navegador descarga por partes y permite saltar a cualquier punto.
-export const getStreamUrl = (songId) => buildUrl('stream', { id: songId, format: 'raw' });
+// Sin reglas de transcodificación se pide el archivo ORIGINAL ("raw"): el servidor admite peticiones por rangos
+// (Range), así que el navegador descarga por partes y permite saltar a cualquier punto.
+// Con una regla (ver config/transcodingOptions.js) Navidrome convierte el audio al formato y calidad pedidos;
+// estimateContentLength permite mostrar la duración y saltar aunque el archivo se genere sobre la marcha.
+export const getStreamUrl = (songId, transcodeRule = null) =>
+  buildUrl(
+    'stream',
+    transcodeRule
+      ? { id: songId, format: transcodeRule.format, maxBitRate: transcodeRule.maxBitRate, estimateContentLength: true }
+      : { id: songId, format: 'raw' },
+  );

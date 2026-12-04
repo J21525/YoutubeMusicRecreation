@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlaybackContext } from './PlaybackContext.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { useSettings } from '../hooks/useSettings.js';
 import { getRandomSongs, scrobbleSong } from '../services/musicService';
 import { getStreamUrl } from '../services/navidromeClient';
 import { mapSongToTrack } from '../utils/mappers.js';
+import { getTranscodeRule } from '../config/transcodingOptions.js';
 import { recordPlay } from '../utils/listeningHistory.js';
 import { DEFAULT_AUDIO_PREFS, EQ_PRESETS } from '../config/audioOptions.js';
 import { readAudioPrefs, saveAudioPrefs } from '../utils/audioPrefs.js';
@@ -229,6 +230,18 @@ function PlaybackProvider({ children }) {
   // porque evalúa esas propiedades al renderizar, incluso cuando aún no hay canción.)
   const trackId = track?.id;
   const trackDuration = track?.duration ?? 0;
+  const trackSuffix = track?.suffix;
+
+  // La URL se calcula UNA vez por pista: cambiar la transcodificación en la configuración afecta a la
+  // siguiente canción, sin cortar la que está sonando.
+  const transcodingRef = useRef(settings.transcoding);
+  useEffect(() => {
+    transcodingRef.current = settings.transcoding;
+  }, [settings.transcoding]);
+  const streamUrl = useMemo(
+    () => (trackId ? getStreamUrl(trackId, getTranscodeRule(transcodingRef.current, trackSuffix)) : ''),
+    [trackId, trackSuffix],
+  );
 
   // Solo se actualiza el estado si el rango cambió de verdad: evita repintar la app sin necesidad
   const syncBuffered = (audio) => {
@@ -317,7 +330,7 @@ function PlaybackProvider({ children }) {
       {track && (
         <audio
           ref={audioRef}
-          src={getStreamUrl(trackId)}
+          src={streamUrl}
           autoPlay
           // "auto": el navegador pide el archivo por rangos (Range) y sigue descargando por delante
           // de la reproducción, sin esperar a tenerlo completo.

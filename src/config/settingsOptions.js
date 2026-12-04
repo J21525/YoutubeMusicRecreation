@@ -2,6 +2,7 @@
 // así agregar una opción nueva es agregar una línea aquí (y, si es un tema, un bloque en themes.css).
 
 import { DEFAULT_NOW_PLAYING } from './nowPlayingOptions.js';
+import { DEFAULT_TRANSCODING } from './transcodingOptions.js';
 
 export const DEFAULT_SETTINGS = {
   theme: 'dark',
@@ -11,6 +12,21 @@ export const DEFAULT_SETTINGS = {
   useCache: true,
   autoQueue: false,
   nowPlaying: DEFAULT_NOW_PLAYING,
+  transcoding: DEFAULT_TRANSCODING,
+  // Personalización avanzada. 'theme' significa "usar el color de la paleta elegida"
+  accent: 'theme',
+  bgColor: 'theme',
+  wallpaper: 'none', // 'none' | id de un fondo incluido | 'custom' (foto propia)
+  wallpaperRev: 0, // sube cada vez que se cambia la foto propia, para volver a aplicarla
+  fontBody: 'default',
+  fontHeading: 'default',
+  fontPlayer: 'default',
+  fontLyrics: 'default',
+  playerStyle: 'classic',
+  listStyle: 'rows',
+  coverShape: 'rounded',
+  radius: 'normal',
+  motion: 'full',
 };
 
 // "colors" solo sirve para dibujar la muestra del tema en el diálogo
@@ -39,4 +55,52 @@ export const CARD_SIZE_OPTIONS = [
   { value: 'sm', label: 'Pequeñas', min: 130, width: 150 },
   { value: 'md', label: 'Medianas', min: 150, width: 180 },
   { value: 'lg', label: 'Grandes', min: 190, width: 220 },
+];
+
+// Colores de acento predefinidos (además del color de la paleta y uno libre)
+export const ACCENT_PRESETS = ['#ff5a7a', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+export const BACKGROUND_PRESETS = ['#000000', '#0b0f1a', '#14101f', '#10201a', '#2a1218', '#1c1c1c', '#f5f5f7', '#fdf6e3'];
+
+// Tipografías: solo pilas de fuentes del sistema (no descargan nada, funcionan sin conexión)
+export const FONT_OPTIONS = [
+  { value: 'default', label: 'Predeterminada', stack: 'Roboto, Arial, sans-serif' },
+  { value: 'system', label: 'Sistema', stack: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
+  { value: 'serif', label: 'Con serifa', stack: 'Georgia, "Times New Roman", serif' },
+  { value: 'mono', label: 'Monoespaciada', stack: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace' },
+  { value: 'rounded', label: 'Redondeada', stack: 'ui-rounded, "Nunito", "Varela Round", "Trebuchet MS", sans-serif' },
+  { value: 'humanist', label: 'Humanista', stack: '"Trebuchet MS", "Gill Sans", Calibri, sans-serif' },
+  { value: 'script', label: 'Manuscrita', stack: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive' },
+];
+
+export const PLAYER_STYLE_OPTIONS = [
+  { value: 'classic', label: 'Clásica' },
+  { value: 'floating', label: 'Flotante' },
+  { value: 'glass', label: 'Cristal' },
+  { value: 'compact', label: 'Compacta' },
+  { value: 'accent', label: 'Con acento' },
+];
+
+export const LIST_STYLE_OPTIONS = [
+  { value: 'rows', label: 'Filas' },
+  { value: 'zebra', label: 'Cebra' },
+  { value: 'cards', label: 'Tarjetas' },
+  { value: 'lines', label: 'Líneas' },
+  { value: 'minimal', label: 'Sin portadas' },
+];
+
+export const COVER_SHAPE_OPTIONS = [
+  { value: 'square', label: 'Cuadradas', radius: '0px' },
+  { value: 'rounded', label: 'Redondeadas', radius: '8px' },
+  { value: 'circle', label: 'Circulares', radius: '50%' },
+];
+
+export const RADIUS_OPTIONS = [
+  { value: 'sharp', label: 'Rectas', radius: '2px' },
+  { value: 'normal', label: 'Normales', radius: '12px' },
+  { value: 'round', label: 'Muy redondas', radius: '24px' },
+];
+
+export const MOTION_OPTIONS = [
+  { value: 'full', label: 'Completas' },
+  { value: 'reduced', label: 'Reducidas' },
 ];

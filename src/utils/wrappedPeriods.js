@@ -6,6 +6,7 @@ const formatDay = (timestamp) =>
   new Date(timestamp).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const PERIOD_OPTIONS = [
+  { value: 'all', label: 'Todo el tiempo' },
   { value: 'month', label: 'Último mes' },
   { value: 'quarter', label: 'Últimos 3 meses' },
   { value: 'year', label: 'Este año' },
@@ -20,6 +21,10 @@ export const buildPeriod = (value, customFrom, customTo) => {
   let label;
 
   switch (value) {
+    case 'all':
+      from = 0;
+      label = 'todo el tiempo';
+      break;
     case 'month':
       from = startOfDay(new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()));
       label = 'el último mes';
@@ -46,5 +51,5 @@ export const buildPeriod = (value, customFrom, customTo) => {
       label = String(now.getFullYear());
   }
 
-  return { from, to, label };
+  return { from, to, label, isAll: value === 'all' };
 };

@@ -61,3 +61,12 @@
   gap: 8px;
   margin: 12px 0 4px -6px;
 }
+
+.dialog-tabs {
+  padding: 0 24px 12px;
+  overflow-x: auto;
+}
+
+.dialog-tabs .segmented {
+  flex-wrap: wrap;
+}

@@ -1,156 +1,228 @@
-import { useEffect, useState } from 'react';
-import AtomoTexto from '../Atoms/generalText.jsx';
+import { useEffect, useRef, useState } from 'react';
 import AtomoBoton from '../Atoms/generalbutton.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import AtomoLazyImage from '../Atoms/generalLazyImage.jsx';
 import AtomoSkeleton from '../Atoms/generalSkeleton.jsx';
-import BarList from '../Molecules/BarList.jsx';
-import RankedList from '../Molecules/RankedList.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { loadWrappedPlays } from '../../services/statsService.js';
 import { getCoverArtUrl } from '../../services/navidromeClient.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
+import { downloadWrappedImage } from '../../utils/wrappedImage.js';
 import {
   formatDuration,
-  listenerPersonality,
+  listenerPersona,
   summarizeHabits,
   summarizePlays,
 } from '../../utils/statsAggregation.js';
 import '../Organisms/WrappedStory.css';
 
+const SLIDE_SECONDS = 8;
 const number = (value) => value.toLocaleString('es');
+const WEEKDAY_LABELS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
-// Construye las diapositivas a partir de las reproducciones del lapso
-const buildSlides = ({ summary, habits, name, periodLabel }) => {
+// Número que "sube" hasta su valor, como en las historias de Spotify
+function CountUp({ value }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    let frame;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / 1400);
+      setShown(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{number(shown)}</>;
+}
+
+// Lista que va apareciendo fila por fila
+function Reveal({ items }) {
+  return (
+    <ol className="wrapped-reveal">
+      {items.map((item, index) => (
+        <li key={item.key} style={{ '--i': index }}>
+          <span className="wrapped-reveal-position">{index + 1}</span>
+          <AtomoLazyImage className={`wrapped-reveal-cover${item.round ? ' round' : ''}`} src={item.cover} />
+          <span className="wrapped-reveal-text">
+            <strong>{item.title}</strong>
+            {item.subtitle && <small>{item.subtitle}</small>}
+          </span>
+          <span className="wrapped-reveal-value">{item.value}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Diapositivas a partir de las reproducciones del lapso
+const buildSlides = ({ summary, habits, persona, name, periodLabel, onDownload, onCopy, copied }) => {
   const [topSong] = summary.topSongs;
   const [topArtist] = summary.topArtists;
   const [topGenre] = summary.topGenres;
   const [topDecade] = summary.topDecades;
+  const movies = Math.max(1, Math.round(summary.minutes / 110));
+  const artistShare = topArtist && summary.minutes ? Math.round((topArtist.seconds / 60 / summary.minutes) * 100) : 0;
+  const maxGenre = Math.max(...summary.topGenres.slice(0, 5).map((genre) => genre.plays), 1);
 
   const slides = [
     {
       id: 'intro',
-      hue: 280,
-      content: (
+      hue: 285,
+      render: () => (
         <>
-          <span className="wrapped-kicker">Tu Wrapped</span>
-          <h2 className="wrapped-big">{name}</h2>
-          <p className="wrapped-text">Así sonó {periodLabel}.</p>
+          <span className="wrapped-kicker">{name}</span>
+          <h2 className="wrapped-title">Tu {periodLabel}<br />en música</h2>
+          <p className="wrapped-text">Prepárate para ver cómo sonó.</p>
         </>
       ),
     },
     {
-      id: 'numbers',
+      id: 'minutes',
       hue: 200,
-      content: (
+      render: () => (
         <>
-          <span className="wrapped-kicker">Tus números</span>
-          <p className="wrapped-huge">{number(summary.minutes)}</p>
-          <p className="wrapped-text">minutos de música ({formatDuration(summary.minutes)})</p>
-          <ul className="wrapped-facts">
-            <li><strong>{number(summary.totalPlays)}</strong> reproducciones</li>
-            <li><strong>{number(summary.uniqueSongs)}</strong> canciones distintas</li>
-            <li><strong>{number(summary.uniqueArtists)}</strong> artistas distintos</li>
-          </ul>
-        </>
-      ),
-    },
-    {
-      id: 'songs',
-      hue: 330,
-      content: (
-        <>
-          <span className="wrapped-kicker">Tu canción del periodo</span>
-          {topSong && (
-            <div className="wrapped-hero">
-              <AtomoLazyImage className="wrapped-cover" src={getCoverArtUrl(`al-${topSong.albumId}`, 400)} />
-              <h2 className="wrapped-big small">{topSong.title}</h2>
-              <p className="wrapped-text">{topSong.artist} · {number(topSong.plays)} veces</p>
-            </div>
-          )}
-          <RankedList
-            items={summary.topSongs.slice(0, 5).map((song) => ({
-              key: song.id,
-              title: song.title,
-              subtitle: song.artist,
-              cover: getCoverArtUrl(`al-${song.albumId}`, 100),
-              valueLabel: `${number(song.plays)}`,
-            }))}
-          />
-        </>
-      ),
-    },
-    {
-      id: 'artists',
-      hue: 20,
-      content: (
-        <>
-          <span className="wrapped-kicker">Tus artistas</span>
-          {topArtist && (
-            <div className="wrapped-hero">
-              {topArtist.id && (
-                <AtomoLazyImage className="wrapped-cover round" src={getCoverArtUrl(`ar-${topArtist.id}`, 400)} />
-              )}
-              <h2 className="wrapped-big small">{topArtist.name}</h2>
-              <p className="wrapped-text">Tu artista número 1 · {number(topArtist.plays)} reproducciones</p>
-            </div>
-          )}
-          <RankedList
-            items={summary.topArtists.slice(0, 5).map((artist) => ({
-              key: artist.id ?? artist.name,
-              title: artist.name,
-              cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
-              round: true,
-              valueLabel: `${number(artist.plays)}`,
-            }))}
-          />
-        </>
-      ),
-    },
-    {
-      id: 'genres',
-      hue: 140,
-      content: (
-        <>
-          <span className="wrapped-kicker">Tus géneros</span>
-          {topGenre ? (
-            <>
-              <h2 className="wrapped-big">{topGenre.name}</h2>
-              <p className="wrapped-text">
-                Fue tu género favorito{topDecade ? `, y los ${decadeLabel(topDecade.decade).toLowerCase()} tu época preferida` : ''}.
-              </p>
-              <BarList
-                items={summary.topGenres.slice(0, 5).map((genre) => ({
-                  key: genre.name,
-                  label: genre.name,
-                  value: genre.plays,
-                }))}
-              />
-            </>
-          ) : (
-            <p className="wrapped-text">Tus canciones no tienen género registrado.</p>
-          )}
+          <p className="wrapped-text">Escuchaste</p>
+          <p className="wrapped-huge"><CountUp value={summary.minutes} /></p>
+          <p className="wrapped-title small">minutos de música</p>
+          <p className="wrapped-text">
+            {formatDuration(summary.minutes)}: como ver {number(movies)} {movies === 1 ? 'película' : 'películas'} seguidas.
+          </p>
+          <p className="wrapped-chip">{number(summary.totalPlays)} reproducciones · {number(summary.uniqueSongs)} canciones distintas</p>
         </>
       ),
     },
   ];
 
+  if (topArtist) {
+    slides.push({
+      id: 'top-artist',
+      hue: 15,
+      render: () => (
+        <>
+          <p className="wrapped-text">Tu artista número 1 fue</p>
+          {topArtist.id && <AtomoLazyImage className="wrapped-hero-cover round" src={getCoverArtUrl(`ar-${topArtist.id}`, 500)} />}
+          <h2 className="wrapped-title">{topArtist.name}</h2>
+          <p className="wrapped-text">
+            {number(topArtist.plays)} reproducciones{artistShare > 0 ? ` · ${artistShare}% de tu tiempo` : ''}
+          </p>
+        </>
+      ),
+    });
+    slides.push({
+      id: 'artists',
+      hue: 340,
+      render: () => (
+        <>
+          <h2 className="wrapped-title small">Tus artistas más escuchados</h2>
+          <Reveal
+            items={summary.topArtists.slice(0, 5).map((artist) => ({
+              key: artist.id ?? artist.name,
+              title: artist.name,
+              cover: artist.id ? getCoverArtUrl(`ar-${artist.id}`, 100) : '',
+              round: true,
+              value: number(artist.plays),
+            }))}
+          />
+        </>
+      ),
+    });
+  }
+
+  if (topSong) {
+    slides.push({
+      id: 'top-song',
+      hue: 150,
+      render: () => (
+        <>
+          <p className="wrapped-text">Tu canción del periodo</p>
+          <AtomoLazyImage className="wrapped-hero-cover" src={getCoverArtUrl(`al-${topSong.albumId}`, 500)} />
+          <h2 className="wrapped-title small">{topSong.title}</h2>
+          <p className="wrapped-text">{topSong.artist} · {number(topSong.plays)} veces</p>
+        </>
+      ),
+    });
+    slides.push({
+      id: 'songs',
+      hue: 255,
+      render: () => (
+        <>
+          <h2 className="wrapped-title small">Tus canciones favoritas</h2>
+          <Reveal
+            items={summary.topSongs.slice(0, 5).map((song) => ({
+              key: song.id,
+              title: song.title,
+              subtitle: song.artist,
+              cover: getCoverArtUrl(`al-${song.albumId}`, 100),
+              value: number(song.plays),
+            }))}
+          />
+        </>
+      ),
+    });
+  }
+
+  if (topGenre) {
+    slides.push({
+      id: 'genres',
+      hue: 45,
+      render: () => (
+        <>
+          <p className="wrapped-text">Tu género favorito</p>
+          <h2 className="wrapped-title">{topGenre.name}</h2>
+          <div className="wrapped-bubbles">
+            {summary.topGenres.slice(0, 5).map((genre, index) => (
+              <span
+                key={genre.name}
+                className="wrapped-bubble"
+                style={{ '--size': `${72 + 96 * (genre.plays / maxGenre)}px`, '--i': index }}
+              >
+                {genre.name}
+              </span>
+            ))}
+          </div>
+          {topDecade && <p className="wrapped-text">Y tu época preferida: {decadeLabel(topDecade.decade)}.</p>}
+        </>
+      ),
+    });
+  }
+
+  slides.push({
+    id: 'persona',
+    hue: 300,
+    render: () => (
+      <>
+        <p className="wrapped-text">Tu personalidad de oyente</p>
+        <p className="wrapped-emoji">{persona.emoji}</p>
+        <h2 className="wrapped-title">{persona.name}</h2>
+        <p className="wrapped-text">{persona.text}</p>
+      </>
+    ),
+  });
+
   if (habits) {
-    const personality = listenerPersonality(habits.topHour);
+    const maxDay = Math.max(...habits.byWeekday, 1);
     slides.push({
       id: 'habits',
-      hue: 240,
-      content: (
+      hue: 225,
+      render: () => (
         <>
-          <span className="wrapped-kicker">Tus hábitos</span>
-          <h2 className="wrapped-big">{personality.name}</h2>
-          <p className="wrapped-text">{personality.text}</p>
-          <ul className="wrapped-facts">
-            <li>Escuchaste música <strong>{habits.activeDays}</strong> días distintos</li>
-            <li>Tu día favorito: <strong>{habits.topWeekdayName}</strong></li>
-            <li>Tu hora estrella: <strong>{String(habits.topHour).padStart(2, '0')}:00</strong></li>
-          </ul>
+          <p className="wrapped-text">Escuchaste música durante</p>
+          <p className="wrapped-huge"><CountUp value={habits.activeDays} /></p>
+          <p className="wrapped-title small">días distintos</p>
+          <div className="wrapped-weekdays" aria-label="Reproducciones por día de la semana">
+            {habits.byWeekday.map((count, day) => (
+              <div key={WEEKDAY_LABELS[day] + day} className="wrapped-weekday">
+                <span className="wrapped-weekday-bar" style={{ '--h': `${Math.max(6, (count / maxDay) * 100)}%`, '--i': day }} />
+                <span>{WEEKDAY_LABELS[day]}</span>
+              </div>
+            ))}
+          </div>
+          <p className="wrapped-text">
+            Tu día favorito: {habits.topWeekdayName} · tu hora estrella: {String(habits.topHour).padStart(2, '0')}:00
+          </p>
         </>
       ),
     });
@@ -158,15 +230,21 @@ const buildSlides = ({ summary, habits, name, periodLabel }) => {
 
   slides.push({
     id: 'summary',
-    hue: 300,
-    content: (
+    hue: 320,
+    isLast: true,
+    render: () => (
       <>
-        <span className="wrapped-kicker">Resumen</span>
+        <h2 className="wrapped-title small">Tu resumen</h2>
         <div className="wrapped-summary">
           <p><strong>{number(summary.minutes)}</strong> minutos · <strong>{number(summary.totalPlays)}</strong> reproducciones</p>
-          {topSong && <p>Canción: <strong>{topSong.title}</strong> — {topSong.artist}</p>}
           {topArtist && <p>Artista: <strong>{topArtist.name}</strong></p>}
+          {topSong && <p>Canción: <strong>{topSong.title}</strong></p>}
           {topGenre && <p>Género: <strong>{topGenre.name}</strong></p>}
+          <p>{persona.emoji} <strong>{persona.name}</strong></p>
+        </div>
+        <div className="wrapped-actions">
+          <AtomoBoton texto="Descargar imagen" tipo="primario" onClick={onDownload} />
+          <AtomoBoton texto={copied ? 'Copiado' : 'Copiar texto'} onClick={onCopy} />
         </div>
       </>
     ),
@@ -175,32 +253,62 @@ const buildSlides = ({ summary, habits, name, periodLabel }) => {
   return slides;
 };
 
-const buildSummaryText = ({ summary, periodLabel, name }) =>
-  [
-    `Wrapped de ${name} — ${periodLabel}`,
-    `${number(summary.minutes)} minutos · ${number(summary.totalPlays)} reproducciones`,
-    summary.topSongs[0] && `Canción: ${summary.topSongs[0].title} — ${summary.topSongs[0].artist}`,
-    summary.topArtists[0] && `Artista: ${summary.topArtists[0].name}`,
-    summary.topGenres[0] && `Género: ${summary.topGenres[0].name}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+const SOURCE_NOTES = {
+  'navidrome-approx': 'Aproximado: se calculó con la última fecha de escucha que guarda Navidrome (cada canción cuenta una vez).',
+  navidrome: 'Datos de tu usuario de Navidrome.',
+  page: 'Datos del historial de esta página.',
+};
 
-// Presentación a pantalla completa, diapositiva por diapositiva (flechas, clic o botones)
+// Presentación tipo "historias" (como Spotify Wrapped o YouTube Recap): tarjeta vertical, barras de progreso que
+// avanzan solas, toque a la izquierda/derecha para moverse, mantener pulsado para pausar.
 function WrappedStory({ period, onClose }) {
   const { activeProfile } = useAuth();
-  const { data, isLoading, error } = useRemoteData(loadWrappedPlays, { from: period.from, to: period.to });
+  const { data, isLoading, error } = useRemoteData(loadWrappedPlays, {
+    from: period.from,
+    to: period.to,
+    source: period.source,
+    isAll: period.isAll,
+  });
   const [index, setIndex] = useState(0);
+  const [isHeld, setIsHeld] = useState(false);
   const [copied, setCopied] = useState(false);
+  const holdTimerRef = useRef(null);
 
-  const summary = data ? summarizePlays(data.plays, 10) : null;
-  // Los horarios solo son fiables con el historial de la web; la fecha de Navidrome es solo la última escucha
-  const habits = data?.source === 'history' ? summarizeHabits(data.plays) : null;
   const name = activeProfile?.displayName ?? 'Tú';
-  const slides = summary && summary.totalPlays > 0 ? buildSlides({ summary, habits, name, periodLabel: period.label }) : [];
+  const summary = data ? summarizePlays(data.plays, 10) : null;
+  // Los horarios solo son fiables con el historial de la web
+  const habits = data?.source === 'page' ? summarizeHabits(data.plays) : null;
+  const persona = summary ? listenerPersona(summary, habits) : null;
+  const periodLabel = period.label;
+
+  const summaryText = summary
+    ? [
+        `Wrapped de ${name} — ${periodLabel}`,
+        `${number(summary.minutes)} minutos · ${number(summary.totalPlays)} reproducciones`,
+        summary.topArtists[0] && `Artista: ${summary.topArtists[0].name}`,
+        summary.topSongs[0] && `Canción: ${summary.topSongs[0].title} — ${summary.topSongs[0].artist}`,
+        summary.topGenres[0] && `Género: ${summary.topGenres[0].name}`,
+        persona && `${persona.emoji} ${persona.name}`,
+      ].filter(Boolean).join('\n')
+    : '';
+
+  const slides = summary && summary.totalPlays > 0
+    ? buildSlides({
+        summary, habits, persona, name, periodLabel, copied,
+        onDownload: () => downloadWrappedImage({ name, periodLabel, summary, persona }),
+        onCopy: async () => {
+          try {
+            await navigator.clipboard.writeText(summaryText);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        },
+      })
+    : [];
 
   const lastIndex = Math.max(0, slides.length - 1);
-  const go = (next) => setIndex((current) => Math.min(lastIndex, Math.max(0, current + next)));
+  const goTo = (next) => setIndex(Math.min(lastIndex, Math.max(0, next)));
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -212,13 +320,19 @@ function WrappedStory({ period, onClose }) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose, lastIndex]);
 
-  const copySummary = async () => {
-    try {
-      await navigator.clipboard.writeText(buildSummaryText({ summary, periodLabel: period.label, name }));
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+  // Pausa al mantener pulsado; un toque corto cambia de diapositiva
+  const pressStart = useRef(0);
+  const handlePointerDown = () => {
+    pressStart.current = Date.now();
+    holdTimerRef.current = setTimeout(() => setIsHeld(true), 220);
+  };
+  const handlePointerUp = (event) => {
+    clearTimeout(holdTimerRef.current);
+    setIsHeld(false);
+    if (Date.now() - pressStart.current >= 220) return; // fue una pausa, no un toque
+    if (event.target.closest('button, a')) return;
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    goTo(event.clientX - left < width * 0.3 ? index - 1 : index + 1);
   };
 
   const slide = slides[index];
@@ -236,47 +350,55 @@ function WrappedStory({ period, onClose }) {
   } else if (!slide) {
     body = (
       <>
-        <h2 className="wrapped-big small">Sin reproducciones en este lapso</h2>
+        <h2 className="wrapped-title small">Sin reproducciones en este lapso</h2>
         <p className="wrapped-text">
-          La web empieza a anotar tus reproducciones cuando las escuchas aquí. Prueba con un lapso más amplio o
-          escucha música y vuelve más tarde.
+          {period.source === 'page'
+            ? 'Esta página anota tus reproducciones desde que la usas. Prueba con «Todo el tiempo», con otra fuente o escucha algo y vuelve más tarde.'
+            : 'Navidrome no tiene reproducciones de tu usuario en este lapso. Prueba con «Todo el tiempo» o con otra fuente.'}
         </p>
       </>
     );
   } else {
-    body = slide.content;
+    body = slide.render();
   }
 
   return (
-    <div className="wrapped-overlay" style={{ '--wrapped-hue': slide?.hue ?? 260 }} role="dialog" aria-modal="true" aria-label="Wrapped">
-      <div className="wrapped-top">
-        <div className="wrapped-dots" aria-hidden="true">
-          {slides.map((item, dotIndex) => (
-            <span key={item.id} className={`wrapped-dot${dotIndex <= index ? ' is-done' : ''}`} />
-          ))}
+    <div className="wrapped-overlay" role="dialog" aria-modal="true" aria-label="Wrapped">
+      <div className="wrapped-card" style={{ '--wrapped-hue': slide?.hue ?? 270 }}>
+        <div className="wrapped-blobs" aria-hidden="true" />
+
+        <div className="wrapped-top">
+          <div className="wrapped-bars" aria-hidden="true">
+            {slides.map((item, barIndex) => (
+              <span key={item.id} className="wrapped-bar">
+                <span
+                  className={`wrapped-bar-fill${barIndex < index || (item.isLast && barIndex === index) ? ' is-done' : ''}${barIndex === index && !item.isLast ? ' is-active' : ''}`}
+                  style={{
+                    animationDuration: `${SLIDE_SECONDS}s`,
+                    animationPlayState: isHeld || item.isLast ? 'paused' : 'running',
+                  }}
+                  onAnimationEnd={() => barIndex === index && goTo(index + 1)}
+                />
+              </span>
+            ))}
+          </div>
+          <AtomoIconButton icono="close" etiqueta="Cerrar Wrapped" onClick={onClose} />
         </div>
-        <AtomoIconButton icono="close" etiqueta="Cerrar Wrapped" onClick={onClose} />
-      </div>
 
-      <div className="wrapped-stage" key={slide?.id ?? 'state'}>
-        {body}
-        {data?.source === 'navidrome' && slide && (
-          <p className="wrapped-approx">
-            Aproximado: se calculó con la última fecha de escucha que guarda Navidrome (cada canción cuenta una vez).
-          </p>
-        )}
-      </div>
+        <div
+          className="wrapped-stage"
+          key={slide?.id ?? 'state'}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={() => {
+            clearTimeout(holdTimerRef.current);
+            setIsHeld(false);
+          }}
+        >
+          {body}
+        </div>
 
-      <div className="wrapped-nav">
-        <AtomoBoton texto="Anterior" onClick={() => go(-1)} disabled={index === 0 || slides.length === 0} />
-        {index === lastIndex && slides.length > 0 ? (
-          <>
-            <AtomoBoton texto={copied ? 'Copiado' : 'Copiar resumen'} icono="check" onClick={copySummary} />
-            <AtomoBoton texto="Cerrar" tipo="primario" onClick={onClose} />
-          </>
-        ) : (
-          <AtomoBoton texto="Siguiente" tipo="primario" onClick={() => go(1)} disabled={slides.length === 0} />
-        )}
+        <p className="wrapped-source">{data && SOURCE_NOTES[data.source]}</p>
       </div>
     </div>
   );

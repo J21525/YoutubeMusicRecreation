@@ -8,7 +8,7 @@ import '../pages/LoginPage.css';
 
 // Pantalla de acceso estilo Netflix. Vistas: select | existing | new | guest | edit
 function LoginPage() {
-  const { profiles, endReason, signIn, signInAsGuest, updateProfile, forgetProfile } = useAuth();
+  const { profiles, endReason, signIn, signInWithVault, removeVault, signInAsGuest, updateProfile, forgetProfile } = useAuth();
   const [view, setView] = useState({ name: 'select' });
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,12 +70,19 @@ function LoginPage() {
 
         {currentName === 'existing' && (
           <LoginForm
+            key={selectedProfile.accountId}
             mode="existing"
             profile={selectedProfile}
             isSubmitting={isSubmitting}
             serverError={error}
             onBack={() => goTo({ name: 'select' })}
-            onSubmit={(values) => runSignIn(() => signIn(values))}
+            onSubmit={(values) =>
+              runSignIn(() =>
+                values.vault
+                  ? signInWithVault({ accountId: selectedProfile.accountId, secret: values.secret, remember: values.remember })
+                  : signIn(values),
+              )
+            }
           />
         )}
 
@@ -103,6 +110,7 @@ function LoginPage() {
           <ProfileEditor
             key={selectedProfile.accountId}
             profile={selectedProfile}
+            onRemoveVault={() => removeVault(selectedProfile.accountId)}
             onBack={() => goTo({ name: 'select' })}
             onSave={(changes) => {
               updateProfile(selectedProfile.accountId, changes);

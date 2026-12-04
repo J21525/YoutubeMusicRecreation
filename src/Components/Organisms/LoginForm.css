@@ -83,3 +83,18 @@
     border-radius: 12px;
   }
 }
+
+.login-form-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--text-scale));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.login-form-link:hover {
+  color: var(--text);
+}
