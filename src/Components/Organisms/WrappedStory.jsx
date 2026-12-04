@@ -272,6 +272,8 @@ function WrappedStory({ period, onClose }) {
   const [index, setIndex] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [progress, setProgress] = useState(0); // 0..1 de la diapositiva actual
+  const progressRef = useRef(0);
   const holdTimerRef = useRef(null);
 
   const name = activeProfile?.displayName ?? 'Tú';
@@ -308,7 +310,38 @@ function WrappedStory({ period, onClose }) {
     : [];
 
   const lastIndex = Math.max(0, slides.length - 1);
-  const goTo = (next) => setIndex(Math.min(lastIndex, Math.max(0, next)));
+  const goTo = (next) => {
+    progressRef.current = 0;
+    setProgress(0);
+    setIndex(Math.min(lastIndex, Math.max(0, next)));
+  };
+
+  // Avance automático con un temporizador propio. NO usa animaciones CSS: la regla de "movimiento reducido"
+  // (del sistema o de la configuración) las acorta a casi 0 ms y haría pasar todas las diapositivas al instante.
+  const slideCount = slides.length;
+  const isOnLastSlide = index >= lastIndex;
+  useEffect(() => {
+    if (isHeld || slideCount === 0 || isOnLastSlide) return undefined;
+    let frame;
+    let previous = performance.now();
+    const tick = (now) => {
+      // Si la pestaña estuvo oculta, el salto de tiempo no cuenta (evita adelantar de golpe)
+      const elapsed = Math.min(now - previous, 250);
+      previous = now;
+      progressRef.current += elapsed / (SLIDE_SECONDS * 1000);
+      if (progressRef.current >= 1) {
+        progressRef.current = 0;
+        setProgress(0);
+        setIndex((current) => Math.min(lastIndex, current + 1));
+      } else {
+        // Se redibuja solo cuando cambia ~1 %, no en cada fotograma
+        setProgress((current) => (progressRef.current - current > 0.01 ? progressRef.current : current));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isHeld, slideCount, isOnLastSlide, index, lastIndex]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -372,12 +405,8 @@ function WrappedStory({ period, onClose }) {
             {slides.map((item, barIndex) => (
               <span key={item.id} className="wrapped-bar">
                 <span
-                  className={`wrapped-bar-fill${barIndex < index || (item.isLast && barIndex === index) ? ' is-done' : ''}${barIndex === index && !item.isLast ? ' is-active' : ''}`}
-                  style={{
-                    animationDuration: `${SLIDE_SECONDS}s`,
-                    animationPlayState: isHeld || item.isLast ? 'paused' : 'running',
-                  }}
-                  onAnimationEnd={() => barIndex === index && goTo(index + 1)}
+                  className="wrapped-bar-fill"
+                  style={{ width: `${barIndex < index || (item.isLast && barIndex === index) ? 100 : barIndex === index ? progress * 100 : 0}%` }}
                 />
               </span>
             ))}

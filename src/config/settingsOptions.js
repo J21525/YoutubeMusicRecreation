@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   cardSize: 'md',
   useCache: true,
   autoQueue: false,
+  musicVideos: true, // mostrar el video musical (si existe) en lugar de la carátula
   nowPlaying: DEFAULT_NOW_PLAYING,
   transcoding: DEFAULT_TRANSCODING,
   // Personalización avanzada. 'theme' significa "usar el color de la paleta elegida"

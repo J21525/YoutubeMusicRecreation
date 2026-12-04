@@ -9,6 +9,11 @@ import PlaybackControlsView from './PlaybackControlsView.jsx';
 import TrackDetailsView from './TrackDetailsView.jsx';
 import AudioVisualizerView from './AudioVisualizerView.jsx';
 import NowPlayingSettings from './NowPlayingSettings.jsx';
+import MusicVideoCover from './MusicVideoCover.jsx';
+import AtomoBoton from '../Atoms/generalbutton.jsx';
+import { useRemoteData } from '../../hooks/useRemoteData.js';
+import { loadVideoIndex } from '../../services/musicVideoService.js';
+import { findVideo } from '../../utils/musicVideoMatching.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
@@ -40,11 +45,17 @@ const findOption = (options, value) => options.find((option) => option.value ===
 // Ocupa toda el área de contenido pero deja visible la barra de reproducción de abajo.
 function NowPlayingScreen() {
   const { currentTrack: track } = usePlayer();
-  const { currentTime, seekTo } = usePlayback();
+  const { currentTime, seekTo, getAudioElement } = usePlayback();
   const { isNowPlayingOpen, closeNowPlaying } = useUi();
-  const { settings } = useSettings();
+  const { settings, updateSetting } = useSettings();
+  const { data: videoIndex } = useRemoteData(loadVideoIndex, null);
+  const [failedVideo, setFailedVideo] = useState(null);
   const [sideView, setSideView] = useState('lyrics');
   const [isSettingsView, setIsSettingsView] = useState(false);
+
+  // ¿Hay un video musical para esta pista? (se empareja por el nombre del archivo)
+  const matchedVideo = videoIndex ? findVideo(videoIndex, track) : null;
+  const showVideo = Boolean(matchedVideo) && settings.musicVideos && failedVideo !== matchedVideo?.name;
 
   const options = settings.nowPlaying;
   const accentOption = findOption(ACCENT_OPTIONS, options.accent);
@@ -130,11 +141,25 @@ function NowPlayingScreen() {
       ) : (
         <div className="now-playing-body">
           <div className="now-playing-main">
-            <img
-              className="now-playing-cover"
-              src={getSongCoverUrl(track, 800)}
-              alt={`Portada de ${track.album ?? track.title}`}
-            />
+            {showVideo ? (
+              <MusicVideoCover
+                key={matchedVideo.name}
+                video={matchedVideo}
+                poster={getSongCoverUrl(track, 800)}
+                getAudio={getAudioElement}
+                onAudioOnly={() => updateSetting('musicVideos', false)}
+                onFailed={() => setFailedVideo(matchedVideo.name)}
+              />
+            ) : (
+              <img
+                className="now-playing-cover"
+                src={getSongCoverUrl(track, 800)}
+                alt={`Portada de ${track.album ?? track.title}`}
+              />
+            )}
+            {matchedVideo && !settings.musicVideos && (
+              <AtomoBoton texto="Ver video musical" onClick={() => updateSetting('musicVideos', true)} />
+            )}
 
             {hasInfo && (
               <div className="now-playing-info">

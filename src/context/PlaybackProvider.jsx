@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PlaybackContext } from './PlaybackContext.js';
 import { usePlayer } from '../hooks/usePlayer.js';
 import { useSettings } from '../hooks/useSettings.js';
@@ -232,6 +232,9 @@ function PlaybackProvider({ children }) {
   const trackDuration = track?.duration ?? 0;
   const trackSuffix = track?.suffix;
 
+  // Función estable para que otros componentes (video sincronizado) lean el reloj del audio sin reiniciarse
+  const getAudioElement = useCallback(() => audioRef.current, []);
+
   // La URL se calcula UNA vez por pista: cambiar la transcodificación en la configuración afecta a la
   // siguiente canción, sin cortar la que está sonando.
   const transcodingRef = useRef(settings.transcoding);
@@ -300,6 +303,7 @@ function PlaybackProvider({ children }) {
     duration: duration || trackDuration,
     bufferedRanges,
     isBuffering,
+    getAudioElement,
     volume,
     isMuted,
     seekTo,

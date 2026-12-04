@@ -210,6 +210,12 @@ function SettingsDialog() {
             <>
               <section className="dialog-section">
                 <AtomoTexto texto="Reproducción" tipo="cancion" />
+                <SettingRow
+                  title="Videos musicales"
+                  description="Si hay un video para la canción en la carpeta MusicVideos, se muestra en lugar de la carátula (sin sonido: el audio sigue siendo el de la canción). Desactívalo para solo escuchar."
+                >
+                  <AtomoToggle etiqueta="Videos musicales" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
+                </SettingRow>
                 <SettingRow title="Cola automática" description="Cuando termina la cola, sigue con canciones al azar de tu biblioteca.">
                   <AtomoToggle etiqueta="Cola automática" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
                 </SettingRow>

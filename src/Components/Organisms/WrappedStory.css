@@ -73,21 +73,13 @@
 }
 
 .wrapped-bar-fill {
+  transition: width 0.12s linear;
   display: block;
   width: 0;
   height: 100%;
   background-color: #fff;
 }
 
-.wrapped-bar-fill.is-done {
-  width: 100%;
-}
-
-.wrapped-bar-fill.is-active {
-  animation-name: wrapped-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
 
 .wrapped-stage {
   position: relative;
@@ -335,12 +327,6 @@
   width: 100%;
 }
 
-@keyframes wrapped-progress {
-  to {
-    width: 100%;
-  }
-}
-
 @keyframes wrapped-in {
   from {
     opacity: 0;
@@ -371,5 +357,30 @@
 @keyframes wrapped-drift {
   to {
     background-position: 30% 40%;
+  }
+}
+
+/* Con "movimiento reducido" las animaciones de entrada se omiten, pero el contenido siempre queda visible */
+:root[data-motion='reduced'] .wrapped-stage,
+:root[data-motion='reduced'] .wrapped-reveal li,
+:root[data-motion='reduced'] .wrapped-bubble,
+:root[data-motion='reduced'] .wrapped-weekday-bar,
+:root[data-motion='reduced'] .wrapped-hero-cover,
+:root[data-motion='reduced'] .wrapped-emoji {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-stage,
+  .wrapped-reveal li,
+  .wrapped-bubble,
+  .wrapped-weekday-bar,
+  .wrapped-hero-cover,
+  .wrapped-emoji {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
