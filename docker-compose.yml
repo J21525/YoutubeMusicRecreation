@@ -7,6 +7,8 @@ services:
         VITE_NAVIDROME_PASSWORD: ${VITE_NAVIDROME_PASSWORD}
     container_name: navidrome-web
     restart: unless-stopped   
+    volumes:
+      - ./MusicVideos:/usr/share/nginx/music-videos:ro
     ports:
       - "8080:80"                  
     environment:
