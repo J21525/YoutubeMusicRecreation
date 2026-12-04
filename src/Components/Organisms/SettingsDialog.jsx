@@ -216,6 +216,17 @@ function SettingsDialog() {
                 >
                   <AtomoToggle etiqueta="Videos musicales" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
                 </SettingRow>
+                <SettingRow
+                  title="Emparejado de videos"
+                  description="Exacto: artista y título deben ser iguales al de Navidrome, incluyendo paréntesis, «Remastered», «Take» o el año en el título. Flexible: los ignora para encontrar más videos."
+                >
+                  <SegmentedControl
+                    etiqueta="Emparejado de videos"
+                    options={[{ value: 'exact', label: 'Exacto' }, { value: 'flexible', label: 'Flexible' }]}
+                    value={settings.videoMatching}
+                    onChange={(value) => updateSetting('videoMatching', value)}
+                  />
+                </SettingRow>
                 <SettingRow title="Cola automática" description="Cuando termina la cola, sigue con canciones al azar de tu biblioteca.">
                   <AtomoToggle etiqueta="Cola automática" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
                 </SettingRow>

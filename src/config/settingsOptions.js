@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   cardSize: 'md',
   useCache: true,
   autoQueue: false,
+  videoMatching: 'exact', // 'exact' = el nombre debe ser igual; 'flexible' = ignora remaster, paréntesis y artista
   musicVideos: true, // mostrar el video musical (si existe) en lugar de la carátula
   nowPlaying: DEFAULT_NOW_PLAYING,
   transcoding: DEFAULT_TRANSCODING,

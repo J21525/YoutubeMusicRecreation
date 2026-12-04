@@ -54,7 +54,7 @@ function NowPlayingScreen() {
   const [isSettingsView, setIsSettingsView] = useState(false);
 
   // ¿Hay un video musical para esta pista? (se empareja por el nombre del archivo)
-  const matchedVideo = videoIndex ? findVideo(videoIndex, track) : null;
+  const matchedVideo = videoIndex ? findVideo(videoIndex, track, settings.videoMatching) : null;
   const showVideo = Boolean(matchedVideo) && settings.musicVideos && failedVideo !== matchedVideo?.name;
 
   const options = settings.nowPlaying;
