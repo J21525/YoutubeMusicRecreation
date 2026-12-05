@@ -26,6 +26,7 @@
 }
 
 .texto-logo {
+  line-height: 1.15;
   color: var(--text);
   font-size: calc(20px * var(--text-scale));
   font-weight: 700;

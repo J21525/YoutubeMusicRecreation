@@ -9,11 +9,9 @@ import PlaybackControlsView from './PlaybackControlsView.jsx';
 import TrackDetailsView from './TrackDetailsView.jsx';
 import AudioVisualizerView from './AudioVisualizerView.jsx';
 import NowPlayingSettings from './NowPlayingSettings.jsx';
-import MusicVideoCover from './MusicVideoCover.jsx';
-import AtomoBoton from '../Atoms/generalbutton.jsx';
-import { useRemoteData } from '../../hooks/useRemoteData.js';
-import { loadVideoIndex } from '../../services/musicVideoService.js';
-import { findVideo } from '../../utils/musicVideoMatching.js';
+import MusicVideoPlayer from './MusicVideoPlayer.jsx';
+import { useVideoFor } from '../../hooks/useVideoLibrary.js';
+import { VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
 import { useUi } from '../../hooks/useUi.js';
@@ -38,6 +36,9 @@ const SIDE_VIEWS = [
   { id: 'visualizer', icon: 'equalizer', label: 'Visualizador de audio' },
 ];
 
+// Solo aparece cuando la canción tiene video musical
+const VIDEO_VIEW = { id: 'video', icon: 'video', label: 'Ver el video en este espacio' };
+
 const findOption = (options, value) => options.find((option) => option.value === value) ?? options[0];
 
 // Pantalla de reproducción: portada grande y datos a la izquierda; a la derecha letra, cola,
@@ -46,16 +47,23 @@ const findOption = (options, value) => options.find((option) => option.value ===
 function NowPlayingScreen() {
   const { currentTrack: track } = usePlayer();
   const { currentTime, seekTo, getAudioElement } = usePlayback();
-  const { isNowPlayingOpen, closeNowPlaying } = useUi();
+  const { isNowPlayingOpen, closeNowPlaying, setWatchingVideo } = useUi();
   const { settings, updateSetting } = useSettings();
-  const { data: videoIndex } = useRemoteData(loadVideoIndex, null);
-  const [failedVideo, setFailedVideo] = useState(null);
   const [sideView, setSideView] = useState('lyrics');
   const [isSettingsView, setIsSettingsView] = useState(false);
 
-  // ¿Hay un video musical para esta pista? (se empareja por el nombre del archivo)
-  const matchedVideo = videoIndex ? findVideo(videoIndex, track, settings.videoMatching) : null;
-  const showVideo = Boolean(matchedVideo) && settings.musicVideos && failedVideo !== matchedVideo?.name;
+  // ¿Hay un video musical para esta pista? (se empareja por carpeta y nombre de archivo)
+  const matchedVideo = useVideoFor(track);
+  const videoOn = Boolean(matchedVideo) && settings.musicVideos;
+  // Vista "Video" (icono junto a letra y cola): el video ocupa AMBAS columnas, solo. Si no, va en la columna izquierda.
+  const videoOnly = videoOn && sideView === 'video';
+  const videoInMain = videoOn && !videoOnly;
+  const activeSideView = sideView === 'video' ? 'lyrics' : sideView; // vista del lado derecho cuando hay dos columnas
+
+  // Si se está viendo el video, al minimizar la pantalla aparece el mini reproductor (abajo a la derecha)
+  useEffect(() => {
+    if (isNowPlayingOpen) setWatchingVideo(videoOn);
+  }, [isNowPlayingOpen, videoOn, setWatchingVideo]);
 
   const options = settings.nowPlaying;
   const accentOption = findOption(ACCENT_OPTIONS, options.accent);
@@ -80,6 +88,7 @@ function NowPlayingScreen() {
     '--np-lyrics-scale': findOption(LYRICS_SIZE_OPTIONS, options.lyricsSize).scale,
     '--np-lyrics-align': options.lyricsAlign,
     '--np-cover-size': findOption(COVER_SIZE_OPTIONS, options.coverSize).size,
+    '--video-scale': findOption(VIDEO_SIZE_OPTIONS, settings.videoSize).scale,
   };
 
   const { elements } = options;
@@ -90,15 +99,42 @@ function NowPlayingScreen() {
     elements.bitrate && track.bitRate ? `${track.bitRate} kbps` : null,
     elements.plays && track.playCount != null ? `${track.playCount} reproducciones` : null,
   ].filter(Boolean);
-  const hasInfo = elements.title || elements.artist || elements.album;
+  // "Mostrar datos con video": se pueden ocultar título y datos cuando el video está en la columna izquierda
+  const infoHidden = videoInMain && !settings.videoShowInfo;
+  const hasInfo = !infoHidden && (elements.title || elements.artist || elements.album);
 
   const selectView = (viewId) => {
+    if (viewId === 'video') updateSetting('musicVideos', true);
     setSideView(viewId);
     setIsSettingsView(false);
   };
 
+  // Dos iconos: "solo audio" y "ver video" (arriba de la columna izquierda, o centrados en la vista de video)
+  const modeSwitch = matchedVideo ? (
+    <div className="now-playing-mode" role="group" aria-label="Modo de reproducción">
+      <AtomoIconButton
+        icono="headphones"
+        etiqueta="Solo audio"
+        activo={!videoOn}
+        onClick={() => {
+          updateSetting('musicVideos', false);
+          if (sideView === 'video') setSideView('lyrics');
+        }}
+      />
+      <AtomoIconButton icono="video" etiqueta="Ver video musical" activo={videoOn} onClick={() => updateSetting('musicVideos', true)} />
+    </div>
+  ) : null;
+
+  const videoCaption =
+    settings.videoShowInfo && elements.title ? (
+      <div className="now-playing-video-caption">
+        <strong>{track.title}</strong>
+        <span>{[elements.artist && track.artist, elements.album && track.album].filter(Boolean).join(' · ')}</span>
+      </div>
+    ) : null;
+
   const renderSideView = () => {
-    switch (sideView) {
+    switch (activeSideView) {
       case 'queue':
         return <QueueView />;
       case 'suggested':
@@ -138,17 +174,29 @@ function NowPlayingScreen() {
         <div className="now-playing-settings">
           <NowPlayingSettings accentColor={accentColor} />
         </div>
+      ) : videoOnly ? (
+        <div className="now-playing-body now-playing-body-video">
+          {modeSwitch}
+          <MusicVideoPlayer
+            key={matchedVideo.fileName}
+            className="is-full"
+            video={matchedVideo}
+            poster={track.coverUrl}
+            getAudio={getAudioElement}
+          />
+          {videoCaption}
+        </div>
       ) : (
         <div className="now-playing-body">
           <div className="now-playing-main">
-            {showVideo ? (
-              <MusicVideoCover
-                key={matchedVideo.name}
+            {modeSwitch}
+
+            {videoInMain ? (
+              <MusicVideoPlayer
+                key={matchedVideo.fileName}
                 video={matchedVideo}
                 poster={getSongCoverUrl(track, 800)}
                 getAudio={getAudioElement}
-                onAudioOnly={() => updateSetting('musicVideos', false)}
-                onFailed={() => setFailedVideo(matchedVideo.name)}
               />
             ) : (
               <img
@@ -156,9 +204,6 @@ function NowPlayingScreen() {
                 src={getSongCoverUrl(track, 800)}
                 alt={`Portada de ${track.album ?? track.title}`}
               />
-            )}
-            {matchedVideo && !settings.musicVideos && (
-              <AtomoBoton texto="Ver video musical" onClick={() => updateSetting('musicVideos', true)} />
             )}
 
             {hasInfo && (
@@ -183,7 +228,7 @@ function NowPlayingScreen() {
               </div>
             )}
 
-            {chips.length > 0 && (
+            {!infoHidden && chips.length > 0 && (
               <ul className="now-playing-chips">
                 {chips.map((chip) => (
                   <li key={chip} className="now-playing-chip">
@@ -194,17 +239,17 @@ function NowPlayingScreen() {
             )}
           </div>
 
-          <div className={`now-playing-side view-${sideView}`}>{renderSideView()}</div>
+          <div className={`now-playing-side view-${activeSideView}`}>{renderSideView()}</div>
         </div>
       )}
 
       <div className="now-playing-views">
-        {SIDE_VIEWS.map((view) => (
+        {(matchedVideo ? [VIDEO_VIEW, ...SIDE_VIEWS] : SIDE_VIEWS).map((view) => (
           <AtomoIconButton
             key={view.id}
             icono={view.icon}
             etiqueta={view.label}
-            activo={!isSettingsView && sideView === view.id}
+            activo={!isSettingsView && (view.id === 'video' ? videoOnly : activeSideView === view.id)}
             onClick={() => selectView(view.id)}
           />
         ))}

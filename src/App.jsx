@@ -18,6 +18,7 @@ import PlaylistPage from './pages/PlaylistPage.jsx';
 import PlaylistsPage from './pages/PlaylistsPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import StatsPage from './pages/StatsPage.jsx';
+import MiniVideo from './Components/Organisms/MiniVideo.jsx';
 import LibraryPage from './pages/LibraryPage.jsx';
 import TracksPage from './pages/TracksPage.jsx';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
@@ -73,6 +74,7 @@ function App() {
 
       <SidePanel />
       <NowPlayingScreen />
+      <MiniVideo />
       <PlayerBar />
       <SettingsDialog />
     </div>

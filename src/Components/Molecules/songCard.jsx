@@ -1,6 +1,7 @@
 import AtomoImagen from '../Atoms/generalImage.jsx';
 import AtomoTexto from '../Atoms/generalText.jsx';
 import AtomoEnlace from '../Atoms/generalLink.jsx';
+import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import '../Molecules/songCard.css';
 
 function TarjetaCancion({
@@ -13,11 +14,24 @@ function TarjetaCancion({
   artist,
   subtitlePrefix = '',
   subtitleSuffix = '',
+  track = null,
+  video = null,
+  previewVideo = false,
 }) {
+  // En las secciones de videos la tarjeta trae su video y muestra un fotograma; en las demás solo lleva el símbolo
+  const matchedVideo = useVideoFor(track);
+  const cardVideo = video ?? matchedVideo;
   return (
     <div className={`tarjeta-cancion tarjeta-${tipo}`}>
       {/* Zona 1: la portada reproduce */}
-      <AtomoImagen imagen={portada} textoAlt={titulo} tipo={tipo} onClick={onPlay} />
+      <AtomoImagen
+        imagen={portada}
+        textoAlt={titulo}
+        tipo={tipo}
+        onClick={onPlay}
+        videoUrl={previewVideo && cardVideo ? cardVideo.url : null}
+        hasVideo={Boolean(cardVideo) && !previewVideo}
+      />
 
       {/* Zona 2: el título lleva al álbum (si no hay destino, es texto normal) */}
       {titleTo ? (

@@ -4,6 +4,7 @@ import AtomoEnlace from '../Atoms/generalLink.jsx';
 import AtomoIcono from '../Atoms/generalIcon.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import AddToPlaylistMenu from './AddToPlaylistMenu.jsx';
+import { useVideoFor } from '../../hooks/useVideoLibrary.js';
 import { getSongCoverUrl } from '../../utils/mappers.js';
 import { formatTime } from '../../utils/formatTime.js';
 import '../Molecules/TrackRow.css';
@@ -23,6 +24,8 @@ function TrackRow({
   onRemove,
 }) {
   // Un clic en la fila reproduce, salvo que el clic sea en un enlace o botón
+  const video = useVideoFor(song);
+
   const handleRowClick = (event) => {
     if (event.target.closest('a, button, input')) return;
     onPlay();
@@ -57,7 +60,14 @@ function TrackRow({
         </div>
       )}
 
-      <span className="track-row-cell col-time">{formatTime(song.duration)}</span>
+      <span className="track-row-cell col-time">
+        {video && (
+          <span className="track-row-video" title="Tiene video musical" aria-label="Tiene video musical">
+            <AtomoIcono nombre="video" tamano={16} />
+          </span>
+        )}
+        {formatTime(song.duration)}
+      </span>
 
       <div className="track-row-heart">
         <AtomoIconButton

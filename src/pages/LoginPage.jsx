@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APP_NAME } from '../config/appInfo.js';
 import LoginForm from '../Components/Organisms/LoginForm.jsx';
 import ProfileEditor from '../Components/Organisms/ProfileEditor.jsx';
 import ProfileSelector from '../Components/Organisms/ProfileSelector.jsx';
@@ -42,7 +43,7 @@ function LoginPage() {
   return (
     <div className="login-page">
       <header className="login-header">
-        <span className="texto-logo">Music</span>
+        <span className="texto-logo">{APP_NAME}</span>
       </header>
 
       <main className="login-main">

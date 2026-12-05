@@ -327,3 +327,58 @@
     width: min(72vw, 260px);
   }
 }
+
+/* Dos iconos arriba de la columna izquierda: solo audio / ver video */
+.now-playing-mode {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Vista "Video": ocupa las dos columnas, con el video completo y solo */
+.now-playing-body.now-playing-body-video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 24px 8px;
+  overflow: hidden;
+}
+
+.now-playing-video-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  text-align: center;
+}
+
+.now-playing-video-caption strong {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(18px * var(--text-scale));
+}
+
+.now-playing-video-caption span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(14px * var(--text-scale));
+  color: var(--text-soft);
+}
+
+/* Móvil en vertical: el video a todo el ancho (16:9) y el resto se desplaza */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .now-playing-body.now-playing-body-video {
+    justify-content: flex-start;
+    padding-top: 12px;
+    overflow-y: auto;
+  }
+}

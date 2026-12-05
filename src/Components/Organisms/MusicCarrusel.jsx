@@ -16,6 +16,9 @@ function CarruselMusica({ tituloSeccion, subtitulo, canciones, onPlayItem }) {
           artist={item.artist}
           subtitlePrefix={item.subtitlePrefix}
           subtitleSuffix={item.subtitleSuffix}
+          track={item.track}
+          video={item.video}
+          previewVideo={item.previewVideo}
         />
       ))}
     </Shelf>

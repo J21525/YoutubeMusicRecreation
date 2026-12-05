@@ -1,17 +1,13 @@
 services:
-  navidrome-web:
-    build:
-      context: .
-      args:
-        VITE_NAVIDROME_USER: ${VITE_NAVIDROME_USER}
-        VITE_NAVIDROME_PASSWORD: ${VITE_NAVIDROME_PASSWORD}
-    container_name: navidrome-web
-    restart: unless-stopped   
-    volumes:
-      - ./MusicVideos:/usr/share/nginx/music-videos:ro
+  navidrome-refurbished:
+    build: .
+    container_name: navidrome-refurbished
+    restart: unless-stopped
     ports:
-      - "8080:80"                  
+      - "8080:80"
     environment:
-      NAVIDROME_URL: http://host.docker.internal:4533
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # Dirección de tu servidor Navidrome visible desde este contenedor
+      NAVIDROME_URL: http://192.168.1.215:4533
+    volumes:
+      # Videos musicales (solo lectura): MusicVideos/Artista/Álbum/Video.mp4
+      - ./MusicVideos:/usr/share/nginx/music-videos:ro

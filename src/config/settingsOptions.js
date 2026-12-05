@@ -12,6 +12,11 @@ export const DEFAULT_SETTINGS = {
   useCache: true,
   autoQueue: false,
   videoMatching: 'exact', // 'exact' = el nombre debe ser igual; 'flexible' = ignora remaster, paréntesis y artista
+  videoLoadMode: 'auto', // 'auto' (no carga con conexión lenta) | 'always' | 'manual' (solo al pulsar «Cargar video»)
+  audioWaitsVideo: false, // el audio se pausa mientras el video carga
+  videoWaitsAudio: false, // el video se detiene mientras el audio carga
+  videoShowInfo: true, // mostrar título y datos junto al video de la columna izquierda
+  videoSize: 'normal',
   musicVideos: true, // mostrar el video musical (si existe) en lugar de la carátula
   nowPlaying: DEFAULT_NOW_PLAYING,
   transcoding: DEFAULT_TRANSCODING,

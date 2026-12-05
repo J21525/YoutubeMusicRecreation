@@ -38,8 +38,11 @@ import {
   loadStarredSongs,
   loadTopSongs,
 } from '../services/libraryData.js';
-import { mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
+import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
+import { getVideoIndex } from '../services/musicVideoService.js';
+import { findVideo } from '../utils/musicVideoMatching.js';
+import { readStoredSettings } from '../utils/settingsStorage.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
 import { MOODS, REGIONS, decadeLabel, matchGenreNames } from './mixCatalog.js';
 
@@ -240,6 +243,70 @@ const moodSongs = (index) => ({
 // Distancia entre dos horas del día (23 y 0 están a 1 hora)
 const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - Math.abs(first - second));
 
+
+/* ---------- Videos musicales ---------- */
+// Estas secciones recorren el catálogo de /MusicVideos (carpetas Artista / Álbum) y buscan en Navidrome solo las
+// canciones de los videos elegidos. Sus tarjetas son anchas y muestran un fotograma del video.
+
+const VIDEO_SECTION_SIZE = 12;
+const videoSongCache = new Map();
+
+const videoMode = () => readStoredSettings().videoMatching;
+
+// Busca en Navidrome la canción de un video (por su título) y confirma que el emparejado la devuelve a ella
+const resolveVideoSong = (index, entry) => {
+  if (!videoSongCache.has(entry.url)) {
+    videoSongCache.set(
+      entry.url,
+      searchSongs(entry.title, 25)
+        .then((songs) => songs.find((song) => findVideo(index, song, videoMode())?.url === entry.url) ?? null)
+        .catch(() => null),
+    );
+  }
+  return videoSongCache.get(entry.url);
+};
+
+const videoCard = (song, entry) => ({
+  ...mapSongToCard(song),
+  tipo: 'video',
+  portada: getSongCoverUrl(song, 640),
+  video: entry,
+  previewVideo: true,
+});
+
+const cardsFromEntries = async (index, entries) => {
+  const songs = await Promise.all(entries.map((entry) => resolveVideoSong(index, entry)));
+  return songs.map((song, position) => (song ? videoCard(song, entries[position]) : null)).filter(Boolean);
+};
+
+// Sección de videos: pickEntries(index) elige qué archivos del catálogo mostrar
+const videoSection = (id, title, subtitle, pickEntries) => ({
+  id,
+  kind: 'carousel',
+  load: async () => {
+    const index = await getVideoIndex();
+    if (!index || index.size === 0) return EMPTY;
+    const items = await cardsFromEntries(index, pickEntries(index));
+    return items.length > 0 ? { title, subtitle, items } : EMPTY;
+  },
+});
+
+// Canciones de una lista que tienen video (sin peticiones extra: el emparejado es en memoria)
+const withVideoSection = (id, title, subtitle, loadSongs, minimum = 3) => ({
+  id,
+  kind: 'carousel',
+  load: async () => {
+    const index = await getVideoIndex();
+    if (!index || index.size === 0) return EMPTY;
+    const pairs = (await loadSongs())
+      .map((song) => ({ song, entry: findVideo(index, song, videoMode()) }))
+      .filter(({ entry }) => entry)
+      .slice(0, VIDEO_SECTION_SIZE);
+    if (pairs.length < minimum) return EMPTY;
+    return { title, subtitle, items: pairs.map(({ song, entry }) => videoCard(song, entry)) };
+  },
+});
+
 /* ---------- Catálogo ---------- */
 
 // Siempre primeras, en este orden
@@ -367,6 +434,28 @@ export const DYNAMIC_FEED_SECTIONS = [
         subtitle: 'Colas automáticas: un clic y suenan en aleatorio',
         items,
       };
+    },
+  },
+  videoSection('new-videos', 'Nuevos videos', 'Los últimos que agregaste a tu colección', (index) =>
+    [...index.entries].sort((a, b) => b.mtime - a.mtime).slice(0, VIDEO_SECTION_SIZE),
+  ),
+  withVideoSection('popular-videos', 'Videos populares', 'De lo que más escuchas', loadTopSongs),
+  withVideoSection('favorite-videos', 'Tus favoritas con video', 'Canciones marcadas con corazón', loadStarredSongs),
+  videoSection('random-videos', 'Videos al azar', 'Algo distinto de tu colección', (index) =>
+    shuffleArray(index.entries).slice(0, VIDEO_SECTION_SIZE),
+  ),
+  {
+    id: 'artist-videos',
+    kind: 'carousel',
+    load: async () => {
+      const index = await getVideoIndex();
+      if (!index || index.size === 0) return EMPTY;
+      const byArtist = new Map();
+      index.entries.forEach((entry) => byArtist.set(entry.artistKey, [...(byArtist.get(entry.artistKey) ?? []), entry]));
+      const [artistEntries] = shuffleArray([...byArtist.values()].filter((list) => list.length >= 2));
+      if (!artistEntries) return EMPTY;
+      const items = await cardsFromEntries(index, artistEntries.slice(0, VIDEO_SECTION_SIZE));
+      return items.length > 0 ? { title: `Videos de ${artistEntries[0].artist}`, subtitle: 'De tu colección', items } : EMPTY;
     },
   },
   {

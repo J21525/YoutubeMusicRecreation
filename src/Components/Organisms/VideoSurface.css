@@ -1,0 +1,58 @@
+.video-surface {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-ui, 8px);
+  overflow: hidden;
+  background-color: #000;
+}
+
+.video-surface-player,
+.video-surface-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-surface-poster {
+  filter: brightness(0.45);
+}
+
+.video-surface-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  color: #fff;
+  font-size: calc(13px * var(--text-scale));
+}
+
+.video-surface-message p {
+  margin: 0;
+}
+
+.video-surface-hold {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: calc(12px * var(--text-scale));
+}
+
+.video-surface-detail {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+  font-size: calc(11px * var(--text-scale));
+}

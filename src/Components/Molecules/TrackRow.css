@@ -79,3 +79,16 @@
     display: none;
   }
 }
+
+/* Icono de video junto a la duración */
+.track-row-cell.col-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.track-row-video {
+  display: inline-flex;
+  color: var(--text-muted);
+}

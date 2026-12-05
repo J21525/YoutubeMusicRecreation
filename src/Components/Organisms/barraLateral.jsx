@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { APP_NAME } from '../../config/appInfo.js';
 import AtomoBoton from '../Atoms/generalbutton.jsx';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import ItemMenu from '../Molecules/menuItem.jsx';
@@ -25,7 +26,7 @@ function Sidebar({ isOpen = true, onToggleSidebar, onNavigate }) {
       <div className="sidebar-logo-contenedor">
         <AtomoIconButton icono="menu" etiqueta="Ocultar menú" onClick={onToggleSidebar} />
         <Link to="/" className="logo-yt-music" onClick={onNavigate}>
-          <span className="texto-logo">Music</span>
+          <span className="texto-logo">{APP_NAME}</span>
         </Link>
       </div>
 

@@ -6,6 +6,8 @@ function UiProvider({ children }) {
   const [sidePanel, setSidePanel] = useState(null); // null | 'lyrics' | 'queue'
   const [isNowPlayingOpen, setIsNowPlayingOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // ¿Se estaba viendo el video al minimizar la pantalla de reproducción? (decide si aparece el mini video)
+  const [isWatchingVideo, setWatchingVideo] = useState(false);
 
   const value = {
     sidePanel,
@@ -14,6 +16,8 @@ function UiProvider({ children }) {
     isNowPlayingOpen,
     openNowPlaying: () => setIsNowPlayingOpen(true),
     closeNowPlaying: () => setIsNowPlayingOpen(false),
+    isWatchingVideo,
+    setWatchingVideo,
     isSettingsOpen,
     openSettings: () => setIsSettingsOpen(true),
     closeSettings: () => setIsSettingsOpen(false),

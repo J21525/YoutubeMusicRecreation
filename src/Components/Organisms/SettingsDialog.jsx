@@ -24,6 +24,7 @@ import {
   TEXT_SIZE_OPTIONS,
   THEME_OPTIONS,
 } from '../../config/settingsOptions.js';
+import { VIDEO_LOAD_OPTIONS, VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { TRANSCODE_BITRATES, TRANSCODE_FILE_TYPES, TRANSCODE_FORMATS } from '../../config/transcodingOptions.js';
 import { isAppDbPersistent } from '../../services/appDb.js';
 import { hasVault } from '../../utils/vault.js';
@@ -39,6 +40,7 @@ const TABS = [
   { value: 'text', label: 'Textos' },
   { value: 'styles', label: 'Estilos' },
   { value: 'playback', label: 'Reproducción' },
+  { value: 'video', label: 'Video' },
   { value: 'data', label: 'Datos' },
 ];
 
@@ -210,23 +212,6 @@ function SettingsDialog() {
             <>
               <section className="dialog-section">
                 <AtomoTexto texto="Reproducción" tipo="cancion" />
-                <SettingRow
-                  title="Videos musicales"
-                  description="Si hay un video para la canción en la carpeta MusicVideos, se muestra en lugar de la carátula (sin sonido: el audio sigue siendo el de la canción). Desactívalo para solo escuchar."
-                >
-                  <AtomoToggle etiqueta="Videos musicales" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
-                </SettingRow>
-                <SettingRow
-                  title="Emparejado de videos"
-                  description="Exacto: artista y título deben ser iguales al de Navidrome, incluyendo paréntesis, «Remastered», «Take» o el año en el título. Flexible: los ignora para encontrar más videos."
-                >
-                  <SegmentedControl
-                    etiqueta="Emparejado de videos"
-                    options={[{ value: 'exact', label: 'Exacto' }, { value: 'flexible', label: 'Flexible' }]}
-                    value={settings.videoMatching}
-                    onChange={(value) => updateSetting('videoMatching', value)}
-                  />
-                </SettingRow>
                 <SettingRow title="Cola automática" description="Cuando termina la cola, sigue con canciones al azar de tu biblioteca.">
                   <AtomoToggle etiqueta="Cola automática" checked={settings.autoQueue} onChange={(value) => updateSetting('autoQueue', value)} />
                 </SettingRow>
@@ -273,6 +258,53 @@ function SettingsDialog() {
                 )}
               </section>
             </>
+          )}
+
+          {tab === 'video' && (
+            <section className="dialog-section">
+              <AtomoTexto texto="Videos musicales" tipo="cancion" />
+              <SettingRow
+                title="Mostrar videos musicales"
+                description="Si hay un video para la canción en la carpeta MusicVideos, se muestra en lugar de la carátula (sin sonido: el audio sigue siendo el de la canción). Desactívalo para solo escuchar."
+              >
+                <AtomoToggle etiqueta="Mostrar videos musicales" checked={settings.musicVideos} onChange={(value) => updateSetting('musicVideos', value)} />
+              </SettingRow>
+              <SettingRow
+                title="Emparejado de videos"
+                description="Exacto: artista y título deben ser iguales al de Navidrome (con paréntesis, «Remastered», «Take»...) y el álbum debe coincidir con la carpeta. Flexible: los ignora para encontrar más videos."
+              >
+                <SegmentedControl
+                  etiqueta="Emparejado de videos"
+                  options={[{ value: 'exact', label: 'Exacto' }, { value: 'flexible', label: 'Flexible' }]}
+                  value={settings.videoMatching}
+                  onChange={(value) => updateSetting('videoMatching', value)}
+                />
+              </SettingRow>
+              <SettingRow
+                title="Tamaño del video"
+                description="Tamaño en la columna izquierda de la pantalla de reproducción. Para verlo grande usa el icono de video de la fila de vistas."
+              >
+                <SegmentedControl etiqueta="Tamaño del video" options={VIDEO_SIZE_OPTIONS} value={settings.videoSize} onChange={(value) => updateSetting('videoSize', value)} />
+              </SettingRow>
+              <SettingRow title="Mostrar datos con el video" description="Mantiene el título, artista y datos de la canción debajo del video.">
+                <AtomoToggle etiqueta="Mostrar datos con el video" checked={settings.videoShowInfo} onChange={(value) => updateSetting('videoShowInfo', value)} />
+              </SettingRow>
+
+              <AtomoTexto texto="Conexiones lentas" tipo="cancion" />
+              <SettingRow
+                title="Carga del video"
+                description="Automática: con conexión lenta o ahorro de datos, el video no se descarga hasta que pulses «Cargar video». Manual: nunca se carga solo."
+              >
+                <SegmentedControl etiqueta="Carga del video" options={VIDEO_LOAD_OPTIONS} value={settings.videoLoadMode} onChange={(value) => updateSetting('videoLoadMode', value)} />
+              </SettingRow>
+              <SettingRow title="El audio espera al video" description="Si el video se está cargando, la música se pausa (máximo 12 s) hasta que pueda reproducirse sin cortes.">
+                <AtomoToggle etiqueta="El audio espera al video" checked={settings.audioWaitsVideo} onChange={(value) => updateSetting('audioWaitsVideo', value)} />
+              </SettingRow>
+              <SettingRow title="El video espera al audio" description="Si la música se está cargando, el video se detiene y continúa junto con ella.">
+                <AtomoToggle etiqueta="El video espera al audio" checked={settings.videoWaitsAudio} onChange={(value) => updateSetting('videoWaitsAudio', value)} />
+              </SettingRow>
+              <AtomoTexto texto="Si el video se traba 3 veces en 30 segundos, se pausa solo para no afectar el audio y puedes reintentarlo." />
+            </section>
           )}
 
           {tab === 'data' && (
