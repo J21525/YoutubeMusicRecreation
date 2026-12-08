@@ -70,3 +70,30 @@
 .dialog-tabs .segmented {
   flex-wrap: wrap;
 }
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(13px * var(--text-scale));
+}
+
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shortcut-list kbd {
+  padding: 2px 8px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.25);
+  border-radius: 6px;
+  background-color: var(--surface-2);
+  font-family: inherit;
+  font-size: calc(12px * var(--text-scale));
+  white-space: nowrap;
+}

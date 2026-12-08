@@ -41,6 +41,7 @@ import {
 import { getSongCoverUrl, mapAlbumToCard, mapPlaylistToCard, mapSongToCard } from '../utils/mappers.js';
 import { shuffleArray } from '../utils/shuffle.js';
 import { getVideoIndex } from '../services/musicVideoService.js';
+import { resolveVideoSong } from '../services/videoSongResolver.js';
 import { findVideo } from '../utils/musicVideoMatching.js';
 import { readStoredSettings } from '../utils/settingsStorage.js';
 import { historySince, rankHistorySongs } from '../utils/listeningHistory.js';
@@ -249,22 +250,7 @@ const hourDistance = (first, second) => Math.min(Math.abs(first - second), 24 - 
 // canciones de los videos elegidos. Sus tarjetas son anchas y muestran un fotograma del video.
 
 const VIDEO_SECTION_SIZE = 12;
-const videoSongCache = new Map();
-
 const videoMode = () => readStoredSettings().videoMatching;
-
-// Busca en Navidrome la canción de un video (por su título) y confirma que el emparejado la devuelve a ella
-const resolveVideoSong = (index, entry) => {
-  if (!videoSongCache.has(entry.url)) {
-    videoSongCache.set(
-      entry.url,
-      searchSongs(entry.title, 25)
-        .then((songs) => songs.find((song) => findVideo(index, song, videoMode())?.url === entry.url) ?? null)
-        .catch(() => null),
-    );
-  }
-  return videoSongCache.get(entry.url);
-};
 
 const videoCard = (song, entry) => ({
   ...mapSongToCard(song),

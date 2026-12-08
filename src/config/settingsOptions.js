@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   useCache: true,
   autoQueue: false,
   videoMatching: 'exact', // 'exact' = el nombre debe ser igual; 'flexible' = ignora remaster, paréntesis y artista
+  videoQuality: 'auto', // 'auto' (versión ligera en mini y columna izquierda) | 'saver' (siempre ligera) | 'original'
   videoLoadMode: 'auto', // 'auto' (no carga con conexión lenta) | 'always' | 'manual' (solo al pulsar «Cargar video»)
   audioWaitsVideo: false, // el audio se pausa mientras el video carga
   videoWaitsAudio: false, // el video se detiene mientras el audio carga

@@ -2,6 +2,7 @@ import AtomoTexto from '../Atoms/generalText.jsx';
 import StatCard from '../Molecules/StatCard.jsx';
 import BarList from '../Molecules/BarList.jsx';
 import StatsSkeleton from '../Molecules/StatsSkeleton.jsx';
+import VideoSyncPanel from './VideoSyncPanel.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
 import { loadLibraryStats } from '../../services/statsService.js';
 import { decadeLabel } from '../../config/mixCatalog.js';
@@ -69,6 +70,8 @@ function LibraryStatsView() {
           />
         </section>
       </div>
+
+      <VideoSyncPanel />
     </div>
   );
 }

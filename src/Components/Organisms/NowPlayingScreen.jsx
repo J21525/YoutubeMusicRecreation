@@ -11,6 +11,7 @@ import AudioVisualizerView from './AudioVisualizerView.jsx';
 import NowPlayingSettings from './NowPlayingSettings.jsx';
 import MusicVideoPlayer from './MusicVideoPlayer.jsx';
 import { useVideoFor } from '../../hooks/useVideoLibrary.js';
+import { findShortcutAction, isTypingTarget, shortcutOf } from '../../config/shortcuts.js';
 import { VIDEO_SIZE_OPTIONS } from '../../config/musicVideos.js';
 import { usePlayer } from '../../hooks/usePlayer.js';
 import { usePlayback } from '../../hooks/usePlayback.js';
@@ -46,7 +47,7 @@ const findOption = (options, value) => options.find((option) => option.value ===
 // Ocupa toda el área de contenido pero deja visible la barra de reproducción de abajo.
 function NowPlayingScreen() {
   const { currentTrack: track } = usePlayer();
-  const { currentTime, seekTo, getAudioElement } = usePlayback();
+  const { currentTime, seekTo } = usePlayback();
   const { isNowPlayingOpen, closeNowPlaying, setWatchingVideo } = useUi();
   const { settings, updateSetting } = useSettings();
   const [sideView, setSideView] = useState('lyrics');
@@ -69,11 +70,18 @@ function NowPlayingScreen() {
   const accentOption = findOption(ACCENT_OPTIONS, options.accent);
   const coverColor = useCoverColor(track?.coverUrl, accentOption.value === 'cover');
 
-  // Escape cierra la pantalla
+  // Escape cierra la pantalla; L y Q cambian la vista lateral
   useEffect(() => {
     if (!isNowPlayingOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') closeNowPlaying();
+      if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
+      // Atajos de las vistas laterales (el resto de atajos los atiende useShortcuts)
+      const action = findShortcutAction(event);
+      if (action === 'lyrics' || action === 'queue') {
+        setSideView(action);
+        setIsSettingsView(false);
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -115,13 +123,14 @@ function NowPlayingScreen() {
       <AtomoIconButton
         icono="headphones"
         etiqueta="Solo audio"
+        atajo={shortcutOf('video')}
         activo={!videoOn}
         onClick={() => {
           updateSetting('musicVideos', false);
           if (sideView === 'video') setSideView('lyrics');
         }}
       />
-      <AtomoIconButton icono="video" etiqueta="Ver video musical" activo={videoOn} onClick={() => updateSetting('musicVideos', true)} />
+      <AtomoIconButton icono="video" etiqueta="Ver video musical" atajo={shortcutOf('video')} activo={videoOn} onClick={() => updateSetting('musicVideos', true)} />
     </div>
   ) : null;
 
@@ -161,7 +170,7 @@ function NowPlayingScreen() {
       <div className="now-playing-shade" />
 
       <div className="now-playing-top">
-        <AtomoIconButton icono="chevron-down" etiqueta="Cerrar pantalla de reproducción" onClick={closeNowPlaying} />
+        <AtomoIconButton icono="chevron-down" etiqueta="Cerrar pantalla de reproducción" atajo={shortcutOf('close')} onClick={closeNowPlaying} />
         <AtomoIconButton
           icono="settings"
           etiqueta="Ajustes de la pantalla de reproducción"
@@ -180,9 +189,9 @@ function NowPlayingScreen() {
           <MusicVideoPlayer
             key={matchedVideo.fileName}
             className="is-full"
+            variant="full"
             video={matchedVideo}
             poster={track.coverUrl}
-            getAudio={getAudioElement}
           />
           {videoCaption}
         </div>
@@ -194,9 +203,9 @@ function NowPlayingScreen() {
             {videoInMain ? (
               <MusicVideoPlayer
                 key={matchedVideo.fileName}
+                variant="inline"
                 video={matchedVideo}
                 poster={getSongCoverUrl(track, 800)}
-                getAudio={getAudioElement}
               />
             ) : (
               <img
@@ -249,6 +258,7 @@ function NowPlayingScreen() {
             key={view.id}
             icono={view.icon}
             etiqueta={view.label}
+            atajo={shortcutOf(view.id === 'lyrics' ? 'lyrics' : view.id === 'queue' ? 'queue' : view.id === 'video' ? 'video' : '')}
             activo={!isSettingsView && (view.id === 'video' ? videoOnly : activeSideView === view.id)}
             onClick={() => selectView(view.id)}
           />

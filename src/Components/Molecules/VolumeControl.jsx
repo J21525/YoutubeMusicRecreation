@@ -1,3 +1,4 @@
+import { shortcutOf } from '../../config/shortcuts.js';
 import AtomoIconButton from '../Atoms/generalIconButton.jsx';
 import AtomoSlider from '../Atoms/generalSlider.jsx';
 import '../Molecules/VolumeControl.css';
@@ -35,6 +36,7 @@ function VolumeControl({ volume, isMuted, onVolumeChange, onToggleMute }) {
       <AtomoIconButton
         icono={icon}
         etiqueta={isMuted ? 'Activar sonido' : 'Silenciar'}
+        atajo={shortcutOf('mute')}
         onClick={onToggleMute}
       />
     </div>
